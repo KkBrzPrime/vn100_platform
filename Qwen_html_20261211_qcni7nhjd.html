@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VN100 Intelligence · Nền tảng phân tích tài chính chuyên sâu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VN100 INTELLIGENCE — design system
+   Palette derived from Vietnamese trading-board convention:
+   tham chiếu (amber) · trần (violet) · sàn (cyan) · tăng (jade) · giảm (coral)
+   ============================================================ */
+:root{
+  --ink-950:#04070E; --ink-900:#070B15; --ink-850:#0A101D; --ink-800:#0D1524;
+  --ink-750:#111A2C; --ink-700:#162035; --ink-650:#1C2942;
+  --surface:rgba(13,21,36,.74); --surface-2:rgba(17,26,44,.86); --overlay:rgba(6,10,19,.82);
+  --line:rgba(146,178,224,.13); --line-strong:rgba(146,178,224,.26);
+  --amber:#FFB020; --amber-d:#C97F0A;
+  --cyan:#22D3EE; --jade:#00E29A; --coral:#FF4D6D; --violet:#B45CFF;
+  --blue:#4C8DFF; --lime:#B6F24A; --rose:#FF7AA8;
+  --text:#E9EFFA; --muted:#93A5C2; --dim:#66788F;
+  --ok:#00E29A; --warn:#FFB020; --danger:#FF4D6D; --info:#4C8DFF;
+  --nav-h:62px; --strip-h:32px; --offset:94px;
+  --r-s:8px; --r-m:12px; --r-l:18px; --r-xl:26px;
+  --shadow:0 18px 48px -18px rgba(0,0,0,.85);
+  --glow-a:rgba(255,176,32,.30); --glow-b:rgba(34,211,238,.24); --glow-c:rgba(180,92,255,.22);
+  --sect:var(--amber);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--ink-950); color:var(--text); font-family:var(--sans);
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  padding-top:var(--offset);
+}
+body.locked{overflow:hidden}
+h1,h2,h3,h4{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.15}
+p{margin:0}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:none; padding:0}
+a{color:inherit; text-decoration:none}
+ul{margin:0; padding:0; list-style:none}
+:focus-visible{outline:2px solid var(--cyan); outline-offset:2px; border-radius:6px}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+
+/* ---------- ambient background ---------- */
+.bg-mesh,.bg-grain,.bg-grid{position:fixed; inset:0; pointer-events:none; z-index:0}
+.bg-mesh{
+  background:
+    radial-gradient(760px 520px at 8% -6%, var(--glow-a), transparent 62%),
+    radial-gradient(680px 560px at 96% 12%, var(--glow-b), transparent 60%),
+    radial-gradient(900px 700px at 52% 108%, var(--glow-c), transparent 64%),
+    linear-gradient(178deg,#05080F 0%,#070C17 45%,#04070E 100%);
+  animation:meshDrift 34s ease-in-out infinite alternate; transition:background 1.4s ease;
+}
+@keyframes meshDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2.2%,1.6%,0) scale(1.07)}}
+.bg-grid{
+  background-image:linear-gradient(rgba(146,178,224,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(146,178,224,.045) 1px,transparent 1px);
+  background-size:64px 64px; mask-image:radial-gradient(circle at 50% 20%,#000 20%,transparent 78%);
+}
+.bg-grain{opacity:.045; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- scrollbars ---------- */
+*{scrollbar-width:thin; scrollbar-color:var(--amber-d) rgba(9,14,25,.9)}
+::-webkit-scrollbar{width:11px; height:11px}
+::-webkit-scrollbar-track{background:rgba(7,11,21,.92); border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--amber) 0%,var(--amber-d) 60%,#8A5A06 100%);
+  border:2px solid rgba(7,11,21,.95); border-radius:99px;
+}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),#0E7490)}
+::-webkit-scrollbar-corner{background:rgba(7,11,21,.92)}
+
+/* ---------- boot ---------- */
+#boot{position:fixed; inset:0; z-index:400; background:var(--ink-950); display:grid; place-items:center; transition:opacity .5s ease,visibility .5s}
+#boot.gone{opacity:0; visibility:hidden}
+.boot-in{width:min(420px,86vw); text-align:center}
+.boot-mark{font-family:var(--mono); font-size:12px; letter-spacing:.42em; color:var(--amber); margin-bottom:18px}
+.boot-title{font-size:26px; font-weight:900; letter-spacing:-.03em; margin-bottom:6px}
+.boot-sub{color:var(--dim); font-size:12px; margin-bottom:22px}
+.boot-bar{height:3px; background:rgba(146,178,224,.14); border-radius:9px; overflow:hidden}
+.boot-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--amber),var(--cyan),var(--violet)); transition:width .32s ease}
+.boot-log{margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--muted); min-height:16px}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:120;
+  display:flex; align-items:center; gap:14px; padding:0 18px;
+  background:linear-gradient(180deg,rgba(6,10,19,.96),rgba(6,10,19,.86));
+  backdrop-filter:blur(18px) saturate(150%); border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:10px; flex-shrink:0}
+.brand-mark{
+  width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex-shrink:0;
+  background:conic-gradient(from 210deg,var(--amber),var(--coral),var(--violet),var(--cyan),var(--jade),var(--amber));
+  box-shadow:0 0 22px -4px var(--glow-a); position:relative;
+}
+.brand-mark::after{content:""; position:absolute; inset:2px; border-radius:8px; background:var(--ink-900)}
+.brand-mark span{position:relative; z-index:1; font-family:var(--mono); font-weight:700; font-size:12px; color:var(--amber)}
+.brand-txt{display:flex; flex-direction:column; line-height:1.05}
+.brand-txt b{font-size:14.5px; font-weight:800; letter-spacing:-.02em}
+.brand-txt small{font-family:var(--mono); font-size:9px; letter-spacing:.22em; color:var(--dim)}
+
+.search-wrap{position:relative; flex:1; max-width:430px; min-width:120px}
+.search-box{
+  display:flex; align-items:center; gap:9px; height:38px; padding:0 12px;
+  background:rgba(9,15,26,.9); border:1px solid var(--line-strong); border-radius:11px;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.search-box:focus-within{border-color:var(--amber); box-shadow:0 0 0 3px rgba(255,176,32,.14); background:rgba(12,19,33,.98)}
+.search-box svg{flex-shrink:0; color:var(--muted)}
+.search-box input{flex:1; min-width:0; background:none; border:none; outline:none; font-size:13px}
+.search-box input::placeholder{color:var(--dim)}
+.kbd{font-family:var(--mono); font-size:9.5px; padding:3px 6px; border-radius:5px; background:rgba(146,178,224,.1); border:1px solid var(--line); color:var(--muted); flex-shrink:0}
+.sugg{
+  position:absolute; top:calc(100% + 8px); left:0; right:0; max-height:390px; overflow:auto; z-index:130;
+  background:var(--surface-2); backdrop-filter:blur(20px); border:1px solid var(--line-strong);
+  border-radius:14px; box-shadow:var(--shadow); padding:6px; display:none;
+}
+.sugg.on{display:block; animation:pop .16s ease}
+@keyframes pop{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
+.sugg-item{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:9px; cursor:pointer; width:100%; text-align:left}
+.sugg-item:hover,.sugg-item.act{background:rgba(255,176,32,.12)}
+.sugg-tk{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--amber); width:52px; flex-shrink:0}
+.sugg-nm{flex:1; min-width:0; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sugg-px{font-family:var(--mono); font-size:12px; flex-shrink:0}
+.sugg-empty{padding:16px; text-align:center; color:var(--dim); font-size:12px}
+
+.nav-links{display:flex; gap:2px; margin-left:auto}
+.nav-link{
+  padding:7px 11px; border-radius:9px; font-size:12.5px; font-weight:600; color:var(--muted);
+  transition:color .16s,background .16s; white-space:nowrap; position:relative;
+}
+.nav-link:hover{color:var(--text); background:rgba(146,178,224,.08)}
+.nav-link.on{color:var(--amber); background:rgba(255,176,32,.11)}
+.nav-link.on::after{content:""; position:absolute; left:11px; right:11px; bottom:2px; height:2px; border-radius:2px; background:var(--amber)}
+.nav-tools{display:flex; align-items:center; gap:8px; flex-shrink:0}
+.idx-pill{
+  display:flex; align-items:baseline; gap:7px; padding:5px 11px; border-radius:10px;
+  background:rgba(9,15,26,.85); border:1px solid var(--line-strong);
+}
+.idx-pill b{font-family:var(--mono); font-size:13px; font-weight:700}
+.idx-pill small{font-size:10px; color:var(--dim); font-family:var(--mono)}
+.icon-btn{
+  width:34px; height:34px; border-radius:9px; display:grid; place-items:center; flex-shrink:0;
+  border:1px solid var(--line); background:rgba(9,15,26,.7); color:var(--muted); transition:.16s;
+}
+.icon-btn:hover{color:var(--text); border-color:var(--line-strong); background:rgba(146,178,224,.1)}
+.icon-btn.on{color:var(--jade); border-color:rgba(0,226,154,.4); background:rgba(0,226,154,.1)}
+.icon-btn.off{color:var(--dim)}
+.live-dot{width:6px; height:6px; border-radius:50%; background:var(--jade); box-shadow:0 0 8px var(--jade); animation:pulse 1.7s infinite}
+.icon-btn.off .live-dot{background:var(--dim); box-shadow:none; animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.32}}
+.menu-btn{display:none}
+
+/* ---------- ticker strip ---------- */
+.strip{
+  position:fixed; top:var(--nav-h); left:0; right:0; height:var(--strip-h); z-index:119; overflow:hidden;
+  background:linear-gradient(90deg,rgba(8,13,23,.97),rgba(12,19,33,.97)); border-bottom:1px solid var(--line);
+  mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);
+}
+.strip-track{display:flex; width:max-content; animation:marq 130s linear infinite; will-change:transform}
+.strip:hover .strip-track{animation-play-state:paused}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick{display:flex; align-items:center; gap:6px; padding:0 13px; height:var(--strip-h); font-family:var(--mono); font-size:11px; border-right:1px solid rgba(146,178,224,.07); cursor:pointer}
+.tick:hover{background:rgba(146,178,224,.07)}
+.tick b{font-weight:700; color:var(--text)}
+
+/* ---------- layout ---------- */
+.wrap{position:relative; z-index:1; max-width:1680px; margin:0 auto; padding:0 18px}
+section{scroll-margin-top:calc(var(--offset) + 16px); padding:46px 0 8px}
+.sec-head{display:flex; align-items:flex-end; gap:16px; margin-bottom:20px; flex-wrap:wrap}
+.sec-idx{font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--sect); padding-bottom:5px}
+.sec-title{font-size:clamp(21px,2.6vw,30px); font-weight:900; letter-spacing:-.035em}
+.sec-desc{color:var(--muted); font-size:12.5px; max-width:600px; margin-top:5px}
+.sec-rule{flex:1; height:1px; min-width:30px; background:linear-gradient(90deg,var(--line-strong),transparent); margin-bottom:11px}
+
+.card{
+  background:var(--surface); backdrop-filter:blur(14px); border:1px solid var(--line);
+  border-radius:var(--r-l); position:relative; overflow:hidden;
+}
+.card::before{content:""; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(146,178,224,.34),transparent)}
+.card-pad{padding:16px 18px}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line)}
+.card-h h3{font-size:13px; font-weight:700; letter-spacing:-.01em}
+.card-h .hint{font-family:var(--mono); font-size:10px; color:var(--dim)}
+
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1; transform:none}
+
+.up{color:var(--jade)} .down{color:var(--coral)} .flat{color:var(--amber)}
+.ceil{color:var(--violet)} .floor{color:var(--cyan)}
+.bg-up{background:rgba(0,226,154,.13)} .bg-down{background:rgba(255,77,109,.13)}
+.bg-flat{background:rgba(255,176,32,.13)} .bg-ceil{background:rgba(180,92,255,.18)} .bg-floor{background:rgba(34,211,238,.16)}
+
+.badge{display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:6px; font-family:var(--mono); font-size:9.5px; font-weight:500; letter-spacing:.04em; white-space:nowrap}
+.b-vn30{background:rgba(255,176,32,.15); color:var(--amber); border:1px solid rgba(255,176,32,.28)}
+.b-mid{background:rgba(76,141,255,.14); color:var(--blue); border:1px solid rgba(76,141,255,.26)}
+.b-res{background:rgba(146,178,224,.1); color:var(--muted); border:1px solid var(--line)}
+.b-ok{background:rgba(0,226,154,.13); color:var(--jade); border:1px solid rgba(0,226,154,.3)}
+.b-warn{background:rgba(255,176,32,.13); color:var(--amber); border:1px solid rgba(255,176,32,.3)}
+.b-est{background:rgba(180,92,255,.14); color:var(--violet); border:1px solid rgba(180,92,255,.3)}
+.b-info{background:rgba(34,211,238,.12); color:var(--cyan); border:1px solid rgba(34,211,238,.28)}
+.b-danger{background:rgba(255,77,109,.13); color:var(--coral); border:1px solid rgba(255,77,109,.3)}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; height:34px; padding:0 13px;
+  border-radius:9px; font-size:12.5px; font-weight:600; border:1px solid var(--line-strong);
+  background:rgba(146,178,224,.07); color:var(--text); transition:.16s; white-space:nowrap;
+}
+.btn:hover{background:rgba(146,178,224,.14); border-color:var(--line-strong); transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-amber{background:linear-gradient(135deg,var(--amber),var(--amber-d)); border-color:transparent; color:#1A1204; font-weight:700}
+.btn-amber:hover{background:linear-gradient(135deg,#FFC24D,#D98D0C); box-shadow:0 8px 22px -10px var(--glow-a)}
+.btn-cyan{background:rgba(34,211,238,.14); border-color:rgba(34,211,238,.34); color:var(--cyan)}
+.btn-cyan:hover{background:rgba(34,211,238,.22)}
+.btn-danger{background:rgba(255,77,109,.12); border-color:rgba(255,77,109,.3); color:var(--coral)}
+.btn-sm{height:28px; padding:0 10px; font-size:11.5px; border-radius:8px}
+.btn-icon{width:34px; padding:0}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none}
+
+/* ---------- hero ---------- */
+.hero{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px}
+.hero-main{padding:20px 22px 8px; position:relative}
+.hero-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap}
+.hero-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.28em; color:var(--dim); margin-bottom:6px}
+.hero-idx{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.hero-idx h1{font-family:var(--mono); font-size:clamp(34px,5.2vw,54px); font-weight:700; letter-spacing:-.045em; line-height:1}
+.hero-chg{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:15px; font-weight:700}
+.hero-meta{display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--muted)}
+.hero-meta b{font-family:var(--mono); color:var(--text)}
+.range-tabs{display:flex; gap:3px; padding:3px; background:rgba(9,15,26,.8); border:1px solid var(--line); border-radius:10px}
+.range-tab{padding:5px 10px; border-radius:7px; font-family:var(--mono); font-size:11px; color:var(--muted); transition:.15s}
+.range-tab:hover{color:var(--text)}
+.range-tab.on{background:rgba(255,176,32,.16); color:var(--amber)}
+.chart{display:block; width:100%}
+#idxChart{height:210px; margin-top:6px}
+.sub-idx{display:flex; gap:10px; padding:12px 22px 16px; border-top:1px solid var(--line); flex-wrap:wrap}
+.sub-idx-item{flex:1; min-width:120px; padding:9px 12px; border-radius:11px; background:rgba(9,15,26,.6); border:1px solid var(--line)}
+.sub-idx-item small{display:block; font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--dim); margin-bottom:3px}
+.sub-idx-item b{font-family:var(--mono); font-size:16px; font-weight:700}
+.sub-idx-item span{font-family:var(--mono); font-size:11px; margin-left:6px}
+
+.hero-side{display:flex; flex-direction:column; gap:16px}
+.breadth{padding:16px 18px}
+.breadth-bar{display:flex; height:12px; border-radius:7px; overflow:hidden; margin:12px 0 10px; background:rgba(146,178,224,.08)}
+.breadth-bar div{transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.breadth-legend{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; text-align:center}
+.breadth-legend div small{display:block; font-size:9.5px; color:var(--dim); margin-bottom:2px}
+.breadth-legend div b{font-family:var(--mono); font-size:15px}
+.movers{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line)}
+.movers-col{background:var(--ink-850); padding:12px 14px}
+.movers-col h4{font-family:var(--mono); font-size:10px; letter-spacing:.18em; margin-bottom:9px}
+.mover{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 6px; margin:0 -6px; border-radius:7px; cursor:pointer; transition:background .15s}
+.mover:hover{background:rgba(146,178,224,.08)}
+.mover b{font-family:var(--mono); font-size:12px; font-weight:700}
+.mover span{font-family:var(--mono); font-size:11.5px}
+
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:12px; margin-top:16px}
+.kpi{padding:14px 16px; position:relative; overflow:hidden}
+.kpi::after{content:""; position:absolute; right:-24px; top:-24px; width:76px; height:76px; border-radius:50%; background:var(--kpi-c,var(--amber)); opacity:.11; filter:blur(14px)}
+.kpi small{display:block; font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--dim); margin-bottom:7px}
+.kpi b{font-family:var(--mono); font-size:22px; font-weight:700; letter-spacing:-.03em; display:block}
+.kpi i{font-style:normal; font-size:11px; color:var(--muted)}
+
+/* ---------- board ---------- */
+.board-layout{display:grid; grid-template-columns:284px minmax(0,1fr); gap:16px; align-items:start}
+.rail{position:sticky; top:calc(var(--offset) + 12px); max-height:calc(100vh - var(--offset) - 30px); overflow:auto; padding:0 0 12px}
+.rail-h{display:flex; align-items:center; justify-content:space-between; padding:13px 15px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--ink-850); z-index:2}
+.rail-h b{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; color:var(--amber)}
+.rail-grp{padding:13px 15px; border-bottom:1px solid var(--line)}
+.rail-grp:last-child{border-bottom:none}
+.rail-lbl{display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:8px}
+.rail-lbl .val{font-family:var(--mono); font-size:11px; color:var(--amber)}
+.chips{display:flex; flex-wrap:wrap; gap:5px}
+.chip{padding:5px 9px; border-radius:8px; font-size:11px; font-weight:600; border:1px solid var(--line); background:rgba(9,15,26,.6); color:var(--muted); transition:.15s}
+.chip:hover{border-color:var(--line-strong); color:var(--text)}
+.chip.on{background:rgba(255,176,32,.15); border-color:rgba(255,176,32,.42); color:var(--amber)}
+select,input[type=text],input[type=date],input[type=number],textarea{
+  width:100%; height:32px; padding:0 10px; border-radius:8px; background:rgba(9,15,26,.85);
+  border:1px solid var(--line); outline:none; font-size:12px; transition:border-color .15s;
+}
+textarea{height:auto; padding:9px 10px; resize:vertical; line-height:1.5; font-family:var(--sans)}
+select:focus,input:focus,textarea:focus{border-color:var(--amber)}
+select{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2393A5C2' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; padding-right:26px}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:20px; background:none; outline:none; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:4px; background:linear-gradient(90deg,var(--amber) var(--pct,50%),rgba(146,178,224,.16) var(--pct,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; margin-top:-5px; border-radius:50%; background:var(--text); border:2px solid var(--amber); box-shadow:0 2px 8px rgba(0,0,0,.6); transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.22)}
+input[type=range]::-moz-range-track{height:4px; border-radius:4px; background:rgba(146,178,224,.16)}
+input[type=range]::-moz-range-progress{height:4px; border-radius:4px; background:var(--amber)}
+input[type=range]::-moz-range-thumb{width:12px; height:12px; border-radius:50%; background:var(--text); border:2px solid var(--amber)}
+.tgl{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; cursor:pointer; font-size:11.5px; color:var(--muted)}
+.tgl:hover{color:var(--text)}
+.tgl-sw{width:34px; height:19px; border-radius:99px; background:rgba(146,178,224,.16); border:1px solid var(--line); position:relative; flex-shrink:0; transition:.2s}
+.tgl-sw::after{content:""; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:var(--dim); transition:.2s}
+.tgl.on .tgl-sw{background:rgba(0,226,154,.24); border-color:rgba(0,226,154,.44)}
+.tgl.on .tgl-sw::after{left:17px; background:var(--jade); box-shadow:0 0 8px var(--jade)}
+.rail-count{padding:11px 15px; background:rgba(255,176,32,.07); border-top:1px solid rgba(255,176,32,.2); font-size:12px; display:flex; justify-content:space-between; align-items:center}
+.rail-count b{font-family:var(--mono); font-size:17px; color:var(--amber)}
+.col-toggles{display:grid; grid-template-columns:1fr 1fr; gap:3px 8px}
+.col-tg{display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--muted); cursor:pointer; padding:2px 0}
+.col-tg input{width:13px; height:13px; accent-color:var(--amber); cursor:pointer}
+
+.board-tools{display:flex; align-items:center; gap:9px; padding:11px 14px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.mini-search{position:relative; flex:1; min-width:170px; max-width:280px}
+.mini-search input{padding-left:30px; height:32px}
+.mini-search svg{position:absolute; left:9px; top:9px; color:var(--dim)}
+.board-scroll{max-height:min(72vh,760px); overflow:auto; position:relative}
+table.board{border-collapse:separate; border-spacing:0; width:100%; min-width:1560px; font-size:12px}
+table.board th{
+  position:sticky; top:0; z-index:3; background:linear-gradient(180deg,#101A2C,#0B1220);
+  padding:9px 10px; text-align:right; font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--muted);
+  border-bottom:1px solid var(--line-strong); white-space:nowrap; text-transform:uppercase;
+}
+table.board th:first-child,table.board td:first-child{text-align:center}
+table.board th.l,table.board td.l{text-align:left}
+.th-btn{display:inline-flex; align-items:center; gap:4px; color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit}
+.th-btn:hover{color:var(--amber)}
+.th-btn .ar{opacity:0; font-size:9px}
+.th-btn.sorted{color:var(--amber)} .th-btn.sorted .ar{opacity:1}
+table.board td{padding:7px 10px; text-align:right; border-bottom:1px solid rgba(146,178,224,.055); white-space:nowrap}
+table.board tbody tr{cursor:pointer; transition:background .13s}
+table.board tbody tr:hover td{background:rgba(146,178,224,.055)}
+table.board tbody tr.sel td{background:rgba(76,141,255,.11)}
+table.board tbody tr.pit-old td{opacity:.62}
+.stick{position:sticky; left:0; z-index:2; background:#0B1220}
+th.stick{z-index:4}
+tr:hover td.stick{background:#131D31}
+tr.sel td.stick{background:#141F38}
+.d-standard td{padding:7px 10px} .d-compact td{padding:3.5px 10px; font-size:11.5px} .d-comfy td{padding:11px 10px}
+.tk-cell{display:flex; align-items:center; gap:7px}
+.tk-sym{font-family:var(--mono); font-weight:700; font-size:12.5px; letter-spacing:.02em}
+.star{color:var(--dim); font-size:13px; line-height:1; transition:.15s}
+.star:hover{color:var(--amber); transform:scale(1.2)}
+.star.on{color:var(--amber); text-shadow:0 0 10px var(--glow-a)}
+.nm-cell{max-width:210px; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font-size:11.5px}
+.sect-chip{display:inline-block; padding:2px 7px; border-radius:6px; font-size:10px; background:rgba(146,178,224,.08); border:1px solid var(--line); color:var(--muted)}
+.pos-bar{position:relative; width:58px; height:5px; border-radius:4px; background:linear-gradient(90deg,var(--cyan),var(--amber) 50%,var(--violet)); display:inline-block; opacity:.55}
+.pos-bar i{position:absolute; top:-3px; width:2.5px; height:11px; border-radius:2px; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.8); transform:translateX(-1px)}
+.fscore{display:inline-flex; gap:1.5px}
+.fscore i{width:4px; height:11px; border-radius:1.5px; background:rgba(146,178,224,.16)}
+.fscore i.f{background:var(--jade)}
+.fscore i.f.mid{background:var(--amber)}
+.fscore i.f.low{background:var(--coral)}
+.dot{width:6px; height:6px; border-radius:50%; display:inline-block; margin-right:5px; flex-shrink:0}
+.spark{display:block}
+input[type=checkbox].cb{width:14px; height:14px; accent-color:var(--amber); cursor:pointer}
+.flash-up{animation:flU .85s ease-out}
+.flash-down{animation:flD .85s ease-out}
+@keyframes flU{0%{background:rgba(0,226,154,.42)}100%{background:transparent}}
+@keyframes flD{0%{background:rgba(255,77,109,.42)}100%{background:transparent}}
+.bulkbar{display:none; align-items:center; gap:9px; padding:10px 14px; border-top:1px solid rgba(76,141,255,.3); background:rgba(76,141,255,.09); flex-wrap:wrap}
+.bulkbar.on{display:flex}
+.bulkbar b{font-family:var(--mono); font-size:12px; color:var(--blue)}
+.empty{padding:56px 20px; text-align:center}
+.empty svg{color:var(--dim); margin-bottom:14px}
+.empty h4{font-size:15px; margin-bottom:6px}
+.empty p{color:var(--dim); font-size:12px; margin-bottom:16px}
+
+/* ---------- heatmap ---------- */
+.map-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+.heat{display:grid; gap:5px}
+.heat.sect-mode{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.heat.tk-mode{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.tile{
+  border-radius:11px; padding:11px 12px; cursor:pointer; position:relative; overflow:hidden;
+  border:1px solid rgba(255,255,255,.07); transition:transform .16s,box-shadow .16s,border-color .16s;
+  min-height:78px; display:flex; flex-direction:column; justify-content:space-between;
+}
+.tile:hover{transform:translateY(-3px) scale(1.02); box-shadow:0 14px 30px -12px rgba(0,0,0,.9); border-color:rgba(255,255,255,.24); z-index:2}
+.tile b{font-size:12.5px; font-weight:700; letter-spacing:-.01em; line-height:1.2}
+.tile .t-tk{font-family:var(--mono); font-size:14px; font-weight:700}
+.tile .t-ch{font-family:var(--mono); font-size:13px; font-weight:700}
+.tile small{font-size:9.5px; opacity:.8; font-family:var(--mono)}
+.tile .t-bar{height:3px; border-radius:3px; background:rgba(0,0,0,.3); overflow:hidden; margin-top:5px}
+.tile .t-bar i{display:block; height:100%; background:rgba(255,255,255,.6)}
+.heat-legend{display:flex; gap:5px; align-items:center; flex-wrap:wrap; font-size:10.5px; color:var(--muted); font-family:var(--mono)}
+.heat-legend i{width:26px; height:11px; border-radius:3px; display:inline-block}
+
+.grid-2{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px}
+.grid-3{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+#scatterChart{height:330px}
+.chart-wrap{position:relative; padding:10px 12px 14px}
+.ctip{
+  position:absolute; pointer-events:none; z-index:6; padding:8px 11px; border-radius:9px;
+  background:rgba(6,10,19,.96); border:1px solid var(--line-strong); font-size:11px; opacity:0;
+  transition:opacity .12s; box-shadow:var(--shadow); max-width:230px;
+}
+.ctip.on{opacity:1}
+.ctip b{font-family:var(--mono); color:var(--amber)}
+.legend{display:flex; flex-wrap:wrap; gap:8px 14px; padding:0 14px 14px; font-size:10.5px; color:var(--muted)}
+.legend span{display:inline-flex; align-items:center; gap:5px}
+.legend i{width:9px; height:9px; border-radius:3px}
+.hbar-row{display:grid; grid-template-columns:118px 1fr 66px; gap:10px; align-items:center; padding:5px 0; font-size:11.5px}
+.hbar-track{height:9px; border-radius:5px; background:rgba(146,178,224,.09); overflow:hidden}
+.hbar-fill{height:100%; border-radius:5px; transition:width .8s cubic-bezier(.2,.7,.3,1)}
+.hbar-row .v{font-family:var(--mono); text-align:right; font-size:11.5px}
+.hbar-row .n{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+/* ---------- compare ---------- */
+.cmp-slots{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:11px; margin-bottom:16px}
+.slot{padding:13px 14px; border-radius:14px; border:1px dashed var(--line-strong); background:rgba(9,15,26,.5); min-height:104px; display:flex; flex-direction:column; justify-content:center; gap:7px}
+.slot.filled{border-style:solid; background:var(--surface)}
+.slot-h{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.slot-tk{font-family:var(--mono); font-size:19px; font-weight:700}
+.slot-nm{font-size:10.5px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.slot-px{display:flex; align-items:baseline; gap:8px; font-family:var(--mono)}
+.slot-px b{font-size:16px}
+#radarChart{height:340px}
+.cmp-table{width:100%; border-collapse:collapse; font-size:12px}
+.cmp-table th,.cmp-table td{padding:8px 12px; text-align:right; border-bottom:1px solid var(--line)}
+.cmp-table th:first-child,.cmp-table td:first-child{text-align:left; color:var(--muted); font-weight:500}
+.cmp-table thead th{font-family:var(--mono); font-size:12px; color:var(--amber); position:sticky; top:0; background:var(--ink-850)}
+.cmp-table td.best{color:var(--jade); font-weight:700; background:rgba(0,226,154,.08)}
+.cmp-table td{font-family:var(--mono)}
+.cmp-table td:first-child{font-family:var(--sans)}
+
+/* ---------- watchlist ---------- */
+.wl-row{
+  display:grid; grid-template-columns:26px 66px minmax(0,1fr) 92px 82px 84px 92px; gap:10px; align-items:center;
+  padding:9px 13px; border-bottom:1px solid var(--line); cursor:grab; transition:background .14s;
+}
+.wl-row:hover{background:rgba(146,178,224,.05)}
+.wl-row.dragging{opacity:.4}
+.wl-row.drop-t{box-shadow:inset 0 2px 0 var(--amber)}
+.wl-grip{color:var(--dim); font-size:14px; letter-spacing:-2px}
+.wl-tk{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--amber)}
+.wl-nm{font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wl-row .num{text-align:right; font-size:12px}
+.wl-acts{display:flex; gap:5px; justify-content:flex-end}
+.sv-list{display:flex; flex-wrap:wrap; gap:7px}
+.sv{display:inline-flex; align-items:center; gap:7px; padding:5px 8px 5px 11px; border-radius:9px; background:rgba(9,15,26,.7); border:1px solid var(--line); font-size:11.5px}
+.sv:hover{border-color:var(--amber)}
+.sv button{color:var(--dim); font-size:13px; line-height:1}
+.sv button:hover{color:var(--coral)}
+.note{padding:10px 12px; border-radius:11px; background:rgba(9,15,26,.6); border:1px solid var(--line); margin-bottom:8px}
+.note-h{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px}
+.note-h small{font-family:var(--mono); font-size:9.5px; color:var(--dim)}
+.note p{font-size:12px; color:var(--muted); white-space:pre-wrap; line-height:1.55}
+
+/* ---------- data quality ---------- */
+#dqDonut{height:190px}
+.dq-stat{display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(146,178,224,.07); font-size:12px}
+.dq-stat:last-child{border:none}
+.dq-stat b{font-family:var(--mono)}
+.alert-row{display:grid; grid-template-columns:60px 1fr 96px 96px; gap:10px; align-items:center; padding:9px 14px; border-bottom:1px solid var(--line); font-size:11.5px}
+.alert-row:hover{background:rgba(146,178,224,.04)}
+.alert-row.done{opacity:.45}
+.alert-tk{font-family:var(--mono); font-weight:700; color:var(--amber); cursor:pointer}
+.alert-msg{color:var(--muted); line-height:1.4}
+.alert-msg b{color:var(--text); font-weight:600; display:block; font-size:11.5px}
+.alert-scroll{max-height:340px; overflow:auto}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed; inset:0; z-index:190; background:var(--overlay); backdrop-filter:blur(4px); opacity:0; visibility:hidden; transition:.28s}
+.scrim.on{opacity:1; visibility:visible}
+.drawer{
+  position:fixed; top:0; right:0; bottom:0; width:min(660px,100vw); z-index:200; display:flex; flex-direction:column;
+  background:linear-gradient(180deg,#0A1120,#070C16); border-left:1px solid var(--line-strong);
+  box-shadow:-30px 0 70px -30px rgba(0,0,0,.95); transform:translateX(102%); transition:transform .34s cubic-bezier(.3,.8,.3,1);
+}
+.drawer.on{transform:none}
+.dw-head{padding:16px 20px 0; border-bottom:1px solid var(--line); flex-shrink:0; position:relative}
+.dw-head::before{content:""; position:absolute; inset:0 0 auto; height:120px; background:radial-gradient(400px 120px at 20% 0%,var(--dw-c,rgba(255,176,32,.2)),transparent 70%); pointer-events:none}
+.dw-top{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; position:relative}
+.dw-tk{font-family:var(--mono); font-size:30px; font-weight:700; letter-spacing:-.03em; line-height:1}
+.dw-nm{font-size:12.5px; color:var(--muted); margin-top:4px; max-width:400px}
+.dw-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+.dw-px{display:flex; align-items:baseline; gap:11px; margin:13px 0 4px; flex-wrap:wrap; position:relative}
+.dw-px b{font-family:var(--mono); font-size:31px; font-weight:700; letter-spacing:-.03em}
+.dw-px span{font-family:var(--mono); font-size:14px; font-weight:700}
+.dw-lim{display:flex; gap:14px; font-family:var(--mono); font-size:10.5px; color:var(--dim); padding-bottom:12px; flex-wrap:wrap}
+.dw-tabs{display:flex; gap:2px; overflow-x:auto; padding-bottom:0; scrollbar-width:none}
+.dw-tabs::-webkit-scrollbar{height:0}
+.dw-tab{padding:9px 12px; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; border-bottom:2px solid transparent; transition:.15s}
+.dw-tab:hover{color:var(--text)}
+.dw-tab.on{color:var(--amber); border-bottom-color:var(--amber)}
+.dw-body{flex:1; overflow:auto; padding:16px 20px 30px}
+.dw-foot{flex-shrink:0; padding:11px 20px; border-top:1px solid var(--line); display:flex; gap:8px; background:rgba(6,10,19,.7); flex-wrap:wrap}
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); gap:9px; margin-bottom:16px}
+.stat{padding:10px 12px; border-radius:11px; background:rgba(9,15,26,.62); border:1px solid var(--line)}
+.stat small{display:block; font-size:9.5px; color:var(--dim); font-family:var(--mono); letter-spacing:.1em; margin-bottom:4px}
+.stat b{font-family:var(--mono); font-size:16px; font-weight:700}
+.stat i{font-style:normal; font-size:10px; color:var(--muted); display:block; margin-top:2px}
+.blk{margin-bottom:18px}
+.blk-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+.blk-h h4{font-size:12.5px; font-weight:700}
+.blk-h .hint{font-family:var(--mono); font-size:9.5px; color:var(--dim)}
+.kv{display:flex; justify-content:space-between; gap:12px; padding:6.5px 0; border-bottom:1px solid rgba(146,178,224,.07); font-size:12px}
+.kv:last-child{border:none}
+.kv .k{color:var(--muted); display:flex; align-items:center; gap:6px}
+.kv .v{font-family:var(--mono); font-weight:600; text-align:right}
+.formula{font-family:var(--mono); font-size:10px; color:var(--dim); padding:2px 0 6px; line-height:1.45}
+.lineage{display:flex; flex-direction:column; gap:0}
+.lin-node{display:flex; gap:11px; padding:9px 0; position:relative}
+.lin-node::before{content:""; position:absolute; left:8px; top:22px; bottom:-9px; width:1px; background:linear-gradient(180deg,var(--amber),rgba(255,176,32,.15))}
+.lin-node:last-child::before{display:none}
+.lin-dot{width:17px; height:17px; border-radius:50%; border:2px solid var(--amber); background:var(--ink-900); flex-shrink:0; display:grid; place-items:center; font-size:8px; font-family:var(--mono); color:var(--amber); z-index:1}
+.lin-c{flex:1; min-width:0}
+.lin-c b{font-size:11.5px; display:block}
+.lin-c small{font-family:var(--mono); font-size:10px; color:var(--dim); display:block; word-break:break-word; line-height:1.45}
+.ts-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:9px}
+.ts{padding:9px 11px; border-radius:10px; background:rgba(9,15,26,.6); border-left:2px solid var(--cyan)}
+.ts small{display:block; font-family:var(--mono); font-size:9px; color:var(--dim); letter-spacing:.1em; margin-bottom:3px}
+.ts b{font-family:var(--mono); font-size:11.5px; font-weight:600}
+.tbl{width:100%; border-collapse:collapse; font-size:11.5px}
+.tbl th{padding:7px 9px; text-align:right; color:var(--dim); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--line); font-weight:600}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:7px 9px; text-align:right; border-bottom:1px solid rgba(146,178,224,.06); font-family:var(--mono)}
+.tbl td:first-child{font-family:var(--sans)}
+.tbl tr:last-child td{border:none}
+.pit-banner{padding:10px 13px; border-radius:11px; background:rgba(34,211,238,.09); border:1px solid rgba(34,211,238,.28); font-size:11.5px; color:var(--cyan); margin-bottom:14px; display:flex; gap:9px; align-items:flex-start}
+.val-slider{margin-bottom:11px}
+.val-slider .rail-lbl{margin-bottom:3px}
+.fv-bar{position:relative; height:38px; border-radius:10px; background:rgba(146,178,224,.08); overflow:hidden; margin:12px 0 8px}
+.fv-range{position:absolute; top:0; bottom:0; background:linear-gradient(90deg,rgba(0,226,154,.28),rgba(34,211,238,.28)); border-left:2px solid var(--jade); border-right:2px solid var(--cyan)}
+.fv-mark{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--amber); box-shadow:0 0 10px var(--amber)}
+.fv-lbls{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--dim)}
+.dupont{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:7px; align-items:center; text-align:center}
+.dupont .d-op{font-family:var(--mono); color:var(--amber); font-size:15px}
+.dupont .d-c{padding:10px 8px; border-radius:11px; background:rgba(9,15,26,.6); border:1px solid var(--line)}
+.dupont .d-c small{display:block; font-size:9px; color:var(--dim); margin-bottom:4px; line-height:1.25}
+.dupont .d-c b{font-family:var(--mono); font-size:15px}
+
+/* ---------- palette ---------- */
+.palette{position:fixed; inset:0; z-index:300; display:none; padding:12vh 16px 16px; justify-content:center; background:rgba(4,7,14,.76); backdrop-filter:blur(7px)}
+.palette.on{display:flex; animation:pop .18s ease}
+.pal-box{width:min(660px,100%); max-height:74vh; display:flex; flex-direction:column; background:linear-gradient(180deg,#0C1424,#080E1A); border:1px solid var(--line-strong); border-radius:18px; box-shadow:0 40px 90px -30px rgba(0,0,0,.95); overflow:hidden}
+.pal-in{display:flex; align-items:center; gap:11px; padding:15px 18px; border-bottom:1px solid var(--line)}
+.pal-in input{flex:1; height:auto; background:none; border:none; font-size:16px; padding:0}
+.pal-in input:focus{border:none}
+.pal-list{flex:1; overflow:auto; padding:7px}
+.pal-sec{font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; color:var(--dim); padding:9px 11px 5px}
+.pal-item{display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:10px; cursor:pointer; width:100%; text-align:left}
+.pal-item.act{background:rgba(255,176,32,.14)}
+.pal-item:hover{background:rgba(146,178,224,.08)}
+.pal-ic{width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:rgba(146,178,224,.1); font-family:var(--mono); font-size:10px; font-weight:700; color:var(--amber); flex-shrink:0}
+.pal-tx{flex:1; min-width:0}
+.pal-tx b{display:block; font-size:12.5px; font-weight:600}
+.pal-tx small{color:var(--dim); font-size:10.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block}
+.pal-foot{padding:9px 16px; border-top:1px solid var(--line); display:flex; gap:14px; font-size:10px; color:var(--dim); font-family:var(--mono); flex-wrap:wrap}
+
+/* ---------- toasts ---------- */
+.toasts{position:fixed; right:16px; bottom:16px; z-index:350; display:flex; flex-direction:column; gap:9px; max-width:min(370px,calc(100vw - 32px))}
+.toast{
+  display:flex; align-items:flex-start; gap:11px; padding:12px 14px; border-radius:13px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#101A2C,#0A1120); border:1px solid var(--line-strong); box-shadow:var(--shadow);
+  animation:tIn .3s cubic-bezier(.2,.8,.3,1);
+}
+.toast.out{animation:tOut .26s ease forwards}
+@keyframes tIn{from{opacity:0; transform:translateX(40px) scale(.96)}to{opacity:1; transform:none}}
+@keyframes tOut{to{opacity:0; transform:translateX(40px) scale(.96)}}
+.toast-ic{width:22px; height:22px; border-radius:7px; display:grid; place-items:center; flex-shrink:0; font-size:12px}
+.toast-c{flex:1; min-width:0}
+.toast-c b{display:block; font-size:12.5px; margin-bottom:2px}
+.toast-c small{color:var(--muted); font-size:11px; line-height:1.4}
+.toast-undo{font-size:11.5px; font-weight:700; color:var(--amber); padding:4px 8px; border-radius:7px; border:1px solid rgba(255,176,32,.3); flex-shrink:0}
+.toast-undo:hover{background:rgba(255,176,32,.14)}
+.toast-bar{position:absolute; left:0; bottom:0; height:2px; background:var(--amber); animation:tBar 6s linear forwards}
+@keyframes tBar{from{width:100%}to{width:0}}
+
+/* ---------- footer ---------- */
+footer{margin-top:56px; padding:26px 0 40px; border-top:1px solid var(--line); position:relative; z-index:1}
+.foot{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-start}
+.foot p{font-size:11.5px; color:var(--dim); max-width:560px; line-height:1.6}
+.foot-links{display:flex; gap:16px; flex-wrap:wrap; font-size:11.5px; color:var(--muted)}
+.disclaim{margin-top:16px; padding:11px 14px; border-radius:12px; background:rgba(255,176,32,.07); border:1px solid rgba(255,176,32,.22); font-size:11.5px; color:var(--amber); line-height:1.55}
+
+/* ---------- responsive ---------- */
+@media(max-width:1420px){ .nav-link.opt{display:none} }
+@media(max-width:1180px){
+  .hero{grid-template-columns:1fr}
+  .board-layout{grid-template-columns:1fr}
+  .rail{position:static; max-height:none}
+  .rail-body{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .rail-grp{border-bottom:1px solid var(--line)}
+  .nav-links{display:none}
+  .menu-btn{display:grid}
+}
+@media(max-width:820px){
+  :root{--nav-h:104px; --offset:136px}
+  .nav{flex-wrap:wrap; align-content:center; padding:8px 14px; gap:9px}
+  .brand{order:1} .nav-tools{order:2; margin-left:auto}
+  .search-wrap{order:3; flex-basis:100%; max-width:none}
+  .idx-pill{display:none}
+  .strip{top:var(--nav-h)}
+  .movers{grid-template-columns:1fr}
+  .dupont{grid-template-columns:1fr; gap:5px}
+  .dupont .d-op{display:none}
+  .wl-row{grid-template-columns:22px 58px 1fr 78px 74px; gap:7px}
+  .wl-row .hide-s{display:none}
+  .alert-row{grid-template-columns:52px 1fr 84px; gap:8px}
+  .alert-row .hide-s{display:none}
+  section{padding:34px 0 6px}
+  .wrap{padding:0 13px}
+  .drawer{width:100vw}
+  .toasts{left:13px; right:13px; max-width:none}
+}
+@media(max-width:520px){
+  .breadth-legend{grid-template-columns:repeat(3,1fr); gap:9px}
+  .heat.tk-mode{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  .hero-idx h1{font-size:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1; transform:none}
+}
+.menu-sheet{position:fixed; top:var(--nav-h); left:0; right:0; z-index:118; background:var(--surface-2); backdrop-filter:blur(20px); border-bottom:1px solid var(--line-strong); padding:10px 14px; display:none; flex-direction:column; gap:2px}
+.menu-sheet.on{display:flex; animation:pop .18s ease}
+.menu-sheet .nav-link{padding:11px 12px; font-size:13.5px}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh" id="mesh"></div>
+<div class="bg-grid"></div>
+<div class="bg-grain"></div>
+
+<div id="boot">
+  <div class="boot-in">
+    <div class="boot-mark">VN100 INTELLIGENCE</div>
+    <div class="boot-title">Đang khởi tạo nền tảng</div>
+    <div class="boot-sub">Entity master · TTM versioning · Data lineage</div>
+    <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+    <div class="boot-log" id="bootLog">Khởi động…</div>
+  </div>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#tong-quan">
+    <div class="brand-mark"><span>VN</span></div>
+    <div class="brand-txt"><b>VN100 Intelligence</b><small>FINANCIAL DEPTH</small></div>
+  </a>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="globalSearch" type="text" placeholder="Tìm mã, tên doanh nghiệp, ngành… (VCB, Hòa Phát, ngân hàng)" autocomplete="off" aria-label="Tìm kiếm cổ phiếu">
+      <span class="kbd">Ctrl K</span>
+    </div>
+    <div class="sugg" id="sugg" role="listbox"></div>
+  </div>
+
+  <nav class="nav-links" id="navLinks">
+    <a class="nav-link on" href="#tong-quan">Tổng quan</a>
+    <a class="nav-link" href="#bang-gia">Bảng giá</a>
+    <a class="nav-link" href="#ban-do">Bản đồ nhiệt</a>
+    <a class="nav-link opt" href="#so-sanh">So sánh</a>
+    <a class="nav-link opt" href="#watchlist">Watchlist</a>
+    <a class="nav-link opt" href="#du-lieu">Chất lượng dữ liệu</a>
+  </nav>
+
+  <div class="nav-tools">
+    <div class="idx-pill"><small>VN-INDEX</small><b id="navIdx" class="up">—</b><small id="navIdxChg" class="up">—</small></div>
+    <button class="icon-btn on" id="soundBtn" title="Bật/tắt âm thanh" aria-label="Bật tắt âm thanh">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" id="soundIcon"><path d="M4 7h2.5L10 4v10L6.5 11H4z" fill="currentColor"/><path d="M12.5 6.5a3.5 3.5 0 010 5M14.5 4.5a6 6 0 010 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="wave"/></svg>
+    </button>
+    <button class="icon-btn on" id="liveBtn" title="Tạm dừng / tiếp tục luồng giá" aria-label="Tạm dừng hoặc tiếp tục luồng giá"><span class="live-dot"></span></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở menu"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<div class="menu-sheet" id="menuSheet">
+  <a class="nav-link" href="#tong-quan">Tổng quan thị trường</a>
+  <a class="nav-link" href="#bang-gia">Bảng giá VN100</a>
+  <a class="nav-link" href="#ban-do">Bản đồ nhiệt</a>
+  <a class="nav-link" href="#so-sanh">So sánh doanh nghiệp</a>
+  <a class="nav-link" href="#watchlist">Watchlist &amp; bộ lọc đã lưu</a>
+  <a class="nav-link" href="#du-lieu">Chất lượng dữ liệu</a>
+</div>
+
+<div class="strip"><div class="strip-track" id="stripTrack"></div></div>
+
+<main class="wrap">
+
+<!-- ============ 01 TỔNG QUAN ============ -->
+<section id="tong-quan" data-sect="0" style="--sect:var(--amber)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">01</span>
+    <div><h2 class="sec-title">Tổng quan thị trường</h2><p class="sec-desc">Toàn cảnh 100 doanh nghiệp niêm yết trong rổ VN100 — chỉ số, độ rộng, thanh khoản và dòng vốn ngoại, cập nhật theo thời gian thực.</p></div>
+    <div class="sec-rule"></div>
+    <span class="badge b-warn">DỮ LIỆU MÔ PHỎNG</span>
+  </div>
+
+  <div class="hero reveal">
+    <div class="card hero-main">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">CHỈ SỐ VN-INDEX · HOSE</div>
+          <div class="hero-idx">
+            <h1 id="idxVal" class="up">—</h1>
+            <div class="hero-chg" id="idxChg"></div>
+          </div>
+          <div class="hero-meta">
+            <span>Thanh khoản <b id="mLiq">—</b></span>
+            <span>Khối ngoại <b id="mFor">—</b></span>
+            <span>Cập nhật <b id="mTime">—</b></span>
+          </div>
+        </div>
+        <div class="range-tabs" id="rangeTabs">
+          <button class="range-tab" data-r="20">1T</button>
+          <button class="range-tab on" data-r="60">3T</button>
+          <button class="range-tab" data-r="120">6T</button>
+          <button class="range-tab" data-r="250">1N</button>
+        </div>
+      </div>
+      <canvas id="idxChart" class="chart"></canvas>
+      <div class="sub-idx">
+        <div class="sub-idx-item"><small>VN30</small><b id="vn30Val">—</b><span id="vn30Chg">—</span></div>
+        <div class="sub-idx-item"><small>VNMIDCAP</small><b id="midVal">—</b><span id="midChg">—</span></div>
+        <div class="sub-idx-item"><small>VỐN HÓA RỔ</small><b id="capVal">—</b><span style="color:var(--dim)">nghìn tỷ</span></div>
+      </div>
+    </div>
+
+    <div class="hero-side">
+      <div class="card breadth">
+        <div class="blk-h"><h4>Độ rộng thị trường</h4><span class="hint" id="breadthRatio">—</span></div>
+        <div class="breadth-bar" id="breadthBar"></div>
+        <div class="breadth-legend" id="breadthLegend"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Biến động mạnh nhất</h3><span class="hint">TOP 5 MỖI CHIỀU</span></div>
+        <div class="movers">
+          <div class="movers-col"><h4 class="up">▲ TĂNG GIÁ</h4><div id="moversUp"></div></div>
+          <div class="movers-col"><h4 class="down">▼ GIẢM GIÁ</h4><div id="moversDown"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis reveal" id="kpis"></div>
+</section>
+
+<!-- ============ 02 BẢNG GIÁ ============ -->
+<section id="bang-gia" data-sect="1" style="--sect:var(--cyan)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">02</span>
+    <div><h2 class="sec-title">Bảng giá &amp; bộ lọc chuyên sâu</h2><p class="sec-desc">100 mã · 19 cột chỉ tiêu · lọc theo định giá, sinh lời, đòn bẩy và trạng thái kiểm chứng dữ liệu. Nhấp vào một dòng để mở hồ sơ phân tích đầy đủ.</p></div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <div class="board-layout reveal">
+    <aside class="card rail">
+      <div class="rail-h"><b>BỘ ĐIỀU KHIỂN</b><button class="btn btn-sm" id="resetBtn">Đặt lại</button></div>
+      <div class="rail-body">
+        <div class="rail-grp">
+          <div class="rail-lbl">Từ khóa</div>
+          <input type="text" id="railSearch" placeholder="Mã / tên / ngành…" autocomplete="off">
+        </div>
+        <div class="rail-grp">
+          <div class="rail-lbl">Rổ chỉ số</div>
+          <div class="chips" id="basketChips">
+            <button class="chip on" data-b="ALL">Tất cả</button>
+            <button class="chip" data-b="VN30">VN30</button>
+            <button class="chip" data-b="VNMIDCAP">MIDCAP</button>
+            <button class="chip" data-b="RESERVE">Dự phòng</button>
+          </div>
+        </div>
+        <div class="rail-grp">
+          <div class="rail-lbl">Sàn giao dịch</div>
+          <select id="exSel"><option value="ALL">Tất cả sàn</option><option>HOSE</option><option>HNX</option><option>UPCOM</option></select>
+          <div class="rail-lbl" style="margin-top:11px">Ngành ICB</div>
+          <select id="sectSel"><option value="ALL">Tất cả ngành</option></select>
+          <div class="rail-lbl" style="margin-top:11px">Trạng thái dữ liệu</div>
+          <select id="statSel"><option value="ALL">Tất cả trạng thái</option><option>Verified</option><option>Pending Review</option><option>Estimated</option></select>
+        </div>
+        <div class="rail-grp">
+          <div class="rail-lbl">P/E tối đa <span class="val" id="peVal">60</span></div>
+          <input type="range" id="peR" min="2" max="60" step="1" value="60">
+          <div class="rail-lbl" style="margin-top:9px">P/B tối đa <span class="val" id="pbVal">12</span></div>
+          <input type="range" id="pbR" min="0.3" max="12" step="0.1" value="12">
+          <div class="rail-lbl" style="margin-top:9px">ROE tối thiểu <span class="val" id="roeVal">0%</span></div>
+          <input type="range" id="roeR" min="0" max="40" step="1" value="0">
+          <div class="rail-lbl" style="margin-top:9px">Cổ tức tối thiểu <span class="val" id="divVal">0%</span></div>
+          <input type="range" id="divR" min="0" max="12" step="0.5" value="0">
+          <div class="rail-lbl" style="margin-top:9px">Beta tối đa <span class="val" id="betaVal">2.5</span></div>
+          <input type="range" id="betaR" min="0.4" max="2.5" step="0.05" value="2.5">
+          <div class="rail-lbl" style="margin-top:9px">Vốn hóa tối thiểu <span class="val" id="capRVal">0 tỷ</span></div>
+          <input type="range" id="capR" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="rail-grp">
+          <div class="tgl" id="tgVerified"><span>Chỉ mã đã kiểm chứng</span><span class="tgl-sw"></span></div>
+          <div class="tgl" id="tgAlerts"><span>Ẩn mã có cảnh báo</span><span class="tgl-sw"></span></div>
+          <div class="tgl" id="tgPIT"><span>Chế độ Point-in-Time</span><span class="tgl-sw"></span></div>
+          <div id="pitWrap" style="display:none;margin-top:8px">
+            <div class="rail-lbl">Ngày chốt dữ liệu</div>
+            <input type="date" id="pitDate" value="2026-09-30" min="2026-01-05" max="2026-12-11">
+            <div class="formula" style="padding-top:6px">Chỉ dùng phiên bản báo cáo đã công bố trước ngày này.</div>
+          </div>
+        </div>
+        <div class="rail-grp">
+          <div class="rail-lbl">Mật độ bảng</div>
+          <select id="densSel"><option value="standard">Tiêu chuẩn</option><option value="compact">Dày</option><option value="comfy">Thoáng</option></select>
+          <div class="rail-lbl" style="margin-top:11px">Cột hiển thị</div>
+          <div class="col-toggles" id="colToggles"></div>
+        </div>
+        <div class="rail-grp">
+          <div class="rail-lbl">Bộ lọc đã lưu</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <input type="text" id="svName" placeholder="Tên bộ lọc…">
+            <button class="btn btn-sm btn-amber" id="svSave" style="flex-shrink:0">Lưu</button>
+          </div>
+          <div class="sv-list" id="svList"></div>
+        </div>
+        <div class="rail-grp" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="randBtn" style="flex:1">🎲 Ngẫu nhiên</button>
+          <button class="btn btn-sm btn-cyan" id="csvBtn" style="flex:1">⭳ Xuất CSV</button>
+        </div>
+      </div>
+      <div class="rail-count"><span>Mã khớp bộ lọc</span><b id="matchCount">100</b></div>
+    </aside>
+
+    <div class="card">
+      <div class="board-tools">
+        <div class="mini-search">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="tableSearch" placeholder="Lọc nhanh trong bảng…" autocomplete="off">
+        </div>
+        <span class="badge b-info" id="pitBadge" style="display:none">PIT · <span id="pitBadgeDate"></span></span>
+        <div style="flex:1"></div>
+        <span class="hint" style="font-family:var(--mono);font-size:10px;color:var(--dim)">GIÁ: NGHÌN ĐỒNG</span>
+        <button class="btn btn-sm" id="selAllBtn">Chọn tất cả</button>
+      </div>
+      <div class="board-scroll" id="boardScroll">
+        <table class="board d-standard" id="boardTable">
+          <thead><tr id="boardHead"></tr></thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+        <div id="boardEmpty"></div>
+      </div>
+      <div class="bulkbar" id="bulkBar">
+        <b id="bulkCount">0 mã đã chọn</b>
+        <button class="btn btn-sm btn-amber" id="bulkWatch">★ Thêm vào watchlist</button>
+        <button class="btn btn-sm btn-cyan" id="bulkCmp">⇄ Đưa vào so sánh</button>
+        <button class="btn btn-sm" id="bulkCsv">⭳ Xuất lựa chọn</button>
+        <button class="btn btn-sm" id="bulkClear">Bỏ chọn</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 BẢN ĐỒ NHIỆT ============ -->
+<section id="ban-do" data-sect="2" style="--sect:var(--violet)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">03</span>
+    <div><h2 class="sec-title">Bản đồ nhiệt &amp; bản đồ định giá</h2><p class="sec-desc">Sắc độ theo quy ước bảng giá Việt Nam: tím = trần, xanh lơ = sàn, vàng = tham chiếu. Kích thước bong bóng định giá phản ánh vốn hóa.</p></div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <div class="reveal">
+    <div class="map-tools">
+      <div class="chips">
+        <button class="chip on" data-map="sector">Theo ngành</button>
+        <button class="chip" data-map="ticker">Theo mã (100)</button>
+      </div>
+      <div style="flex:1"></div>
+      <div class="heat-legend">
+        <span>Sàn</span><i style="background:#0E7490"></i><i style="background:#155E75"></i>
+        <i style="background:#3F3A22"></i><span>TC</span>
+        <i style="background:#0F7A55"></i><i style="background:#00B87C"></i><i style="background:#8B3FBF"></i><span>Trần</span>
+      </div>
+    </div>
+    <div class="heat sect-mode" id="heat"></div>
+  </div>
+
+  <div class="grid-2 reveal" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>Bản đồ định giá · P/E ↔ ROE</h3><span class="hint">BONG BỌNG = VỐN HÓA</span></div>
+      <div class="chart-wrap"><canvas id="scatterChart" class="chart"></canvas><div class="ctip" id="scatterTip"></div></div>
+      <div class="legend" id="scatterLegend"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Xếp hạng ngành</h3>
+        <select id="sectMetric" style="width:auto;height:28px;font-size:11px">
+          <option value="cap">Vốn hóa</option><option value="roe">ROE trung bình</option><option value="pe">P/E trung vị</option><option value="chg">Biến động hôm nay</option><option value="div">Cổ tức trung bình</option>
+        </select>
+      </div>
+      <div class="card-pad" id="sectBars" style="max-height:392px;overflow:auto"></div>
+    </div>
+  </div>
+
+  <div class="grid-2 reveal" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>Top 12 vốn hóa</h3><span class="hint">TỶ ĐỒNG</span></div>
+      <div class="card-pad" id="capBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Phân bố ROE toàn rổ</h3><span class="hint">SỐ MÃ THEO KHOẢNG</span></div>
+      <div class="chart-wrap"><canvas id="roeHist" class="chart" style="height:250px"></canvas></div>
+      <div class="card-pad" style="padding-top:0"><div class="formula">ROE = LNST TTM / Vốn chủ sở hữu bình quân. Mẫu số dùng bình quân đầu kỳ – cuối kỳ theo chuẩn Flow/Stock.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 SO SÁNH ============ -->
+<section id="so-sanh" data-sect="3" style="--sect:var(--jade)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">04</span>
+    <div><h2 class="sec-title">So sánh đa doanh nghiệp</h2><p class="sec-desc">Chọn tối đa 4 mã để đối chiếu sáu chiều: tăng trưởng, sinh lời, định giá, an toàn tài chính, cổ tức và chất lượng dữ liệu.</p></div>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="reveal">
+    <div class="cmp-slots" id="cmpSlots"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-h"><h3>Hồ sơ đa chiều</h3><span class="hint">CHUẨN HÓA 0–100</span></div>
+        <div class="chart-wrap"><canvas id="radarChart" class="chart"></canvas></div>
+        <div class="legend" id="radarLegend"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Bảng chỉ tiêu đối chiếu</h3><span class="hint">XANH = TỐT NHẤT NHÓM</span></div>
+        <div style="max-height:420px;overflow:auto"><table class="cmp-table" id="cmpTable"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 WATCHLIST ============ -->
+<section id="watchlist" data-sect="4" style="--sect:var(--blue)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">05</span>
+    <div><h2 class="sec-title">Danh mục theo dõi</h2><p class="sec-desc">Kéo thả để sắp xếp thứ tự ưu tiên. Ghi chú phân tích được lưu trên thiết bị của bạn và có thể hoàn tác mọi thao tác xóa.</p></div>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="grid-2 reveal">
+    <div class="card">
+      <div class="card-h"><h3>Watchlist <span id="wlCount" style="color:var(--dim);font-weight:400"></span></h3>
+        <div style="display:flex;gap:6px">
+          <select id="wlAdd" style="width:132px;height:28px;font-size:11px"><option value="">+ Thêm mã…</option></select>
+          <button class="btn btn-sm btn-danger" id="wlClear">Xóa hết</button>
+        </div>
+      </div>
+      <div id="wlList" style="max-height:430px;overflow:auto"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Ghi chú phân tích gần đây</h3><span class="hint" id="noteCount">0 GHI CHÚ</span></div>
+      <div class="card-pad" id="noteFeed" style="max-height:430px;overflow:auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 CHẤT LƯỢNG DỮ LIỆU ============ -->
+<section id="du-lieu" data-sect="5" style="--sect:var(--lime)">
+  <div class="sec-head reveal">
+    <span class="sec-idx">06</span>
+    <div><h2 class="sec-title">Chất lượng &amp; nguồn gốc dữ liệu</h2><p class="sec-desc">Mỗi con số đều truy ngược được về tài liệu nguồn, phiên bản báo cáo và thời điểm kiểm chứng — không có ước tính nào bị trình bày như số liệu công bố.</p></div>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <div class="card-h"><h3>Trạng thái kiểm chứng</h3><span class="hint">100 MÃ</span></div>
+      <div class="chart-wrap"><canvas id="dqDonut" class="chart"></canvas></div>
+      <div class="legend" id="dqLegend"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Độ phủ &amp; độ tươi</h3><span class="hint">SLA VẬN HÀNH</span></div>
+      <div class="card-pad" id="dqStats"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Nguyên tắc đang áp dụng</h3><span class="hint">POLICY</span></div>
+      <div class="card-pad" style="font-size:11.5px;color:var(--muted);line-height:1.65">
+        <div class="kv"><span class="k">TTM mặc định</span><span class="v">YTD + FY − YTD</span></div>
+        <div class="kv"><span class="k">Đối chiếu</span><span class="v">4 quý standalone</span></div>
+        <div class="kv"><span class="k">Mẫu số Flow/Stock</span><span class="v">Bình quân</span></div>
+        <div class="kv"><span class="k">Beta</span><span class="v">Hamada · fallback ngành</span></div>
+        <div class="kv"><span class="k">Khoảng hiệu lực</span><span class="v">[from, to)</span></div>
+        <div class="kv"><span class="k">Audit log</span><span class="v">Append-only</span></div>
+        <div class="formula" style="padding-top:9px">Số liệu tính toán luôn gắn nhãn <b style="color:var(--cyan)">Calculated</b>; ước tính gắn <b style="color:var(--violet)">Estimated</b> và không được dùng thay số công bố.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card reveal" style="margin-top:16px">
+    <div class="card-h"><h3>Nhật ký cảnh báo nhất quán</h3><span class="hint" id="alertCount">—</span></div>
+    <div class="alert-scroll" id="alertList"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand" style="margin-bottom:10px"><div class="brand-mark"><span>VN</span></div><div class="brand-txt"><b>VN100 Intelligence</b><small>FINANCIAL DEPTH</small></div></div>
+        <p>Nền tảng phân tích tài chính chuyên sâu cho 100 doanh nghiệp thuộc rổ VN100. Kiến trúc entity master bất biến, lịch sử mã chứng khoán theo khoảng hiệu lực, TTM nhất quán phiên bản và truy vết dữ liệu đầy đủ.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#tong-quan">Tổng quan</a><a href="#bang-gia">Bảng giá</a><a href="#ban-do">Bản đồ nhiệt</a><a href="#so-sanh">So sánh</a><a href="#watchlist">Watchlist</a><a href="#du-lieu">Dữ liệu</a>
+      </div>
+    </div>
+    <div class="disclaim"><b>Lưu ý:</b> toàn bộ giá, chỉ số tài chính và giao dịch trong bản demo này là <b>dữ liệu mô phỏng tất định</b>, không phải dữ liệu thị trường thật và không构成 khuyến nghị đầu tư. Nhãn provenance, timestamp và lineage được hiển thị để minh họa kiến trúc dữ liệu của nền tảng.</div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Hồ sơ phân tích doanh nghiệp">
+  <div class="dw-head">
+    <div class="dw-top">
+      <div style="min-width:0">
+        <div class="dw-tk" id="dwTk">—</div>
+        <div class="dw-nm" id="dwNm">—</div>
+        <div class="dw-tags" id="dwTags"></div>
+      </div>
+      <button class="icon-btn" id="dwClose" aria-label="Đóng">✕</button>
+    </div>
+    <div class="dw-px"><b id="dwPx">—</b><span id="dwChg">—</span><span style="font-family:var(--mono);font-size:11px;color:var(--dim)" id="dwVol"></span></div>
+    <div class="dw-lim" id="dwLim"></div>
+    <div class="dw-tabs" id="dwTabs">
+      <button class="dw-tab on" data-t="overview">Tổng quan</button>
+      <button class="dw-tab" data-t="fin">Tài chính TTM</button>
+      <button class="dw-tab" data-t="val">Định giá &amp; Beta</button>
+      <button class="dw-tab" data-t="own">Sở hữu &amp; Nội bộ</button>
+      <button class="dw-tab" data-t="data">Nguồn gốc dữ liệu</button>
+      <button class="dw-tab" data-t="notes">Ghi chú</button>
+    </div>
+  </div>
+  <div class="dw-body" id="dwBody"></div>
+  <div class="dw-foot">
+    <button class="btn btn-sm btn-amber" id="dwWatch">★ Theo dõi</button>
+    <button class="btn btn-sm btn-cyan" id="dwCmp">⇄ So sánh</button>
+    <button class="btn btn-sm" id="dwJson">⭳ Xuất hồ sơ JSON</button>
+    <button class="btn btn-sm" id="dwCopy">⧉ Sao chép tóm tắt</button>
+  </div>
+</aside>
+
+<div class="palette" id="palette">
+  <div class="pal-box">
+    <div class="pal-in">
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="none" style="color:var(--amber)"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="palInput" type="text" placeholder="Tìm mã hoặc chạy lệnh…" autocomplete="off">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="pal-list" id="palList"></div>
+    <div class="pal-foot"><span>↑↓ di chuyển</span><span>↵ mở</span><span>ESC đóng</span><span>/ tìm nhanh</span></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   VN100 INTELLIGENCE — application
+   ========================================================================== */
+(function(){
+
+/* ---------- utilities ---------- */
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const nf=(d)=>new Intl.NumberFormat('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f0=nf(0),f1=nf(1),f2=nf(2);
+const N=(v,d)=>{if(v==null||!isFinite(v))return'—';return (d===0?f0:d===1?f1:f2).format(v)};
+const PCT=(v,d)=>{if(v==null||!isFinite(v))return'—';return (v>0?'+':'')+N(v,d==null?2:d)+'%'};
+const big=v=>{const a=Math.abs(v);if(a>=1e6)return N(v/1e6,2)+' triệu tỷ';if(a>=1e3)return N(v/1e3,1)+' nghìn tỷ';return N(v,0)+' tỷ'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const dstr=d=>d.toISOString().slice(0,10);
+const dfmt=s=>{const[y,m,d]=s.slice(0,10).split('-');return d+'/'+m+'/'+y};
+const tfmt=s=>{const d=new Date(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const LS={get(k,d){try{const v=localStorage.getItem('vn100.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('vn100.'+k,JSON.stringify(v))}catch(e){}}};
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sector taxonomy ---------- */
+const SECTORS=['Ngân hàng','Chứng khoán','Bảo hiểm','Bất động sản','Xây dựng & VLXD','Thép','Hóa chất','Dầu khí','Điện & Nước','Thực phẩm & Đồ uống','Bán lẻ','Công nghệ','Hàng không & Du lịch','Vận tải & Logistics','Khu công nghiệp','Nông nghiệp','Công nghiệp','Ô tô & Phụ trợ'];
+const SECT_HUE=['#4C8DFF','#22D3EE','#B45CFF','#FF7AA8','#8FA3C4','#FF4D6D','#B6F24A','#FFB020','#00E29A','#FF9F45','#E85D9B','#5EEAD4','#7C9CFF','#34D399','#C4B5FD','#A3E635','#94A3B8','#FBBF24'];
+const sectColor=s=>SECT_HUE[Math.max(0,SECTORS.indexOf(s))%SECT_HUE.length];
+const SECT_BETA={'Ngân hàng':1.15,'Chứng khoán':1.62,'Bảo hiểm':1.05,'Bất động sản':1.48,'Xây dựng & VLXD':1.28,'Thép':1.42,'Hóa chất':1.18,'Dầu khí':1.12,'Điện & Nước':0.66,'Thực phẩm & Đồ uống':0.78,'Bán lẻ':1.05,'Công nghệ':0.98,'Hàng không & Du lịch':1.35,'Vận tải & Logistics':1.08,'Khu công nghiệp':1.14,'Nông nghiệp':1.02,'Công nghiệp':1.06,'Ô tô & Phụ trợ':0.95};
+const SECT_DESC={
+ 'Ngân hàng':'Mô hình thu nhập từ lãi và phí dịch vụ; hiệu quả đo bằng NIM, CIR và chi phí tín dụng. Đòn bẩy cao là đặc thù ngành — không áp dụng máy móc công thức D/E của doanh nghiệp phi tài chính.',
+ 'Chứng khoán':'Doanh thu từ môi giới, cho vay ký quỹ và tự doanh. Lợi nhuận biến động mạnh theo thanh khoản thị trường; cần theo dõi dư nợ margin trên vốn chủ và danh mục FVTPL.',
+ 'Bảo hiểm':'Lợi nhuận đến từ biên kỹ thuật và hoạt động đầu tư. Chỉ tiêu chuyên ngành: combined ratio, tỷ lệ bồi thường và giá trị khai thác — thay cho các tỷ số tồn kho/thanh toán thông thường.',
+ 'Bất động sản':'Doanh thu ghi nhận theo tiến độ bàn giao dự án; dòng tiền lệch pha lợi nhuận. Cần soi người mua trả tiền trước, hàng tồn kho dự án và nợ trái phiếu đáo hạn.',
+ 'Xây dựng & VLXD':'Biên lợi nhuận mỏng, phụ thuộc giá vật liệu và tiến độ giải ngân đầu tư công. Phải thu và bảo lãnh hợp đồng là điểm cần kiểm soát.',
+ 'Thép':'Chu kỳ hàng hóa mạnh; biên gộp nhạy với giá quặng, than coke và tỷ giá. Hàng tồn kho định giá theo giá vốn bình quân.',
+ 'Hóa chất':'Chu kỳ giá phốt pho, phân bón và khí đầu vào; lợi nhuận phụ thuộc giá bán toàn cầu và chi phí năng lượng.',
+ 'Dầu khí':'Phân tách thượng nguồn – trung nguồn – hạ nguồn; sản lượng và giá dầu quyết định biên. Chi phí khấu hao lớn nên EBITDA khác biệt đáng kể so với lợi nhuận ròng.',
+ 'Điện & Nước':'Dòng tiền ổn định, nhu cầu ít co giãn; beta thấp. Đòn bẩy dự án cao nhưng được bảo đảm bởi hợp đồng mua bán dài hạn.',
+ 'Thực phẩm & Đồ uống':'Sức mạnh thương hiệu và kênh phân phối quyết định biên gộp; nhu cầu ổn định, cổ tức tiền mặt cao.',
+ 'Bán lẻ':'Vòng quay tồn kho và doanh thu trên mỗi cửa hàng là chỉ tiêu sống còn; biên mỏng nên đòn bẩy vận hành rất lớn.',
+ 'Công nghệ':'Doanh thu phần mềm và dịch vụ CNTT biên cao, ROIC vượt trội; vốn chủ nhỏ khiến P/B cao một cách hợp lý.',
+ 'Hàng không & Du lịch':'Chi phí nhiên liệu và tỷ giá chiếm tỷ trọng lớn; nợ thuê tàu bay cần được tính vào nợ chịu lãi khi relever beta.',
+ 'Vận tải & Logistics':'Sản lượng cảng biển, cước vận tải và đội tàu; tài sản nặng, khấu hao lớn, dòng tiền hoạt động thường cao hơn lợi nhuận.',
+ 'Khu công nghiệp':'Doanh thu cho thuê đất một lần và phí hạ tầng recurring; quỹ đất sạch và giá đền bù quyết định biên.',
+ 'Nông nghiệp':'Chu kỳ giá heo, cá tra và thức ăn chăn nuôi; rủi ro dịch bệnh và biến động giá xuất khẩu.',
+ 'Công nghiệp':'Tập hợp sản xuất chuyên biệt; theo dõi biên gộp và công suất sử dụng.',
+ 'Ô tô & Phụ trợ':'Lợi nhuận từ liên doanh lắp ráp và mạng lưới phân phối; cần tách phần lợi nhuận hợp nhất và phần từ công ty liên kết.'
+};
+
+/* ---------- seed universe: 100 constituents ---------- */
+/* [ticker, name, sector, exchange, basket, price, shares(triệu), revenue(tỷ), netMargin%, D/E, ROE%, payout%] */
+const SEED=[
+['VCB','Ngân hàng TMCP Ngoại thương Việt Nam','Ngân hàng','HOSE','VN30',62000,8350,72000,45,12,22,10],
+['BID','Ngân hàng TMCP Đầu tư và Phát triển Việt Nam','Ngân hàng','HOSE','VN30',42000,6900,62000,38,14,20,8],
+['CTG','Ngân hàng TMCP Công Thương Việt Nam','Ngân hàng','HOSE','VN30',36000,5370,55000,40,13,20,8],
+['TCB','Ngân hàng TMCP Kỹ Thương Việt Nam','Ngân hàng','HOSE','VN30',34000,7050,48000,45,8,21,12],
+['MBB','Ngân hàng TMCP Quân đội','Ngân hàng','HOSE','VN30',27000,6100,45000,44,9,23,12],
+['ACB','Ngân hàng TMCP Á Châu','Ngân hàng','HOSE','VN30',26000,4470,33000,48,9,22,15],
+['VPB','Ngân hàng TMCP Việt Nam Thịnh Vượng','Ngân hàng','HOSE','VN30',22000,7930,40000,30,7,15,10],
+['HDB','Ngân hàng TMCP Phát triển TP.HCM','Ngân hàng','HOSE','VN30',25000,3500,26000,45,10,22,12],
+['STB','Ngân hàng TMCP Sài Gòn Thương Tín','Ngân hàng','HOSE','VN30',33000,1885,22000,42,12,20,0],
+['SHB','Ngân hàng TMCP Sài Gòn - Hà Nội','Ngân hàng','HOSE','VN30',12500,4060,20000,38,13,14,8],
+['SSB','Ngân hàng TMCP Đông Nam Á','Ngân hàng','HOSE','VN30',19000,2845,11000,40,9,15,8],
+['TPB','Ngân hàng TMCP Tiên Phong','Ngân hàng','HOSE','VN30',17000,2640,16000,38,10,17,10],
+['VIB','Ngân hàng TMCP Quốc tế Việt Nam','Ngân hàng','HOSE','VN30',19500,3400,15000,42,11,20,15],
+['HPG','Công ty CP Tập đoàn Hòa Phát','Thép','HOSE','VN30',28500,6400,145000,9,0.8,14,15],
+['VIC','Tập đoàn Vingroup - Công ty CP','Bất động sản','HOSE','VN30',45000,3870,190000,2,3.5,3,0],
+['VHM','Công ty CP Vinhomes','Bất động sản','HOSE','VN30',48000,4350,95000,22,1.2,18,0],
+['VNM','Công ty CP Sữa Việt Nam','Thực phẩm & Đồ uống','HOSE','VN30',68000,2090,62000,16,0.35,30,85],
+['MSN','Công ty CP Tập đoàn Masan','Thực phẩm & Đồ uống','HOSE','VN30',72000,1440,82000,5,1.4,8,10],
+['SAB','Tổng Công ty CP Bia - Rượu - NGK Sài Gòn','Thực phẩm & Đồ uống','HOSE','VN30',58000,1280,32000,14,0.2,22,80],
+['GAS','Tổng Công ty Khí Việt Nam - CTCP','Dầu khí','HOSE','VN30',78000,2300,105000,12,0.4,18,70],
+['PLX','Tập đoàn Xăng dầu Việt Nam','Dầu khí','HOSE','VN30',42000,1300,290000,1.5,0.9,12,60],
+['GVR','Tập đoàn Công nghiệp Cao su Việt Nam','Khu công nghiệp','HOSE','VN30',26000,4000,26000,20,0.5,12,40],
+['POW','Tổng Công ty Điện lực Dầu khí Việt Nam','Điện & Nước','HOSE','VN30',12500,2340,32000,5,0.7,7,30],
+['SSI','Công ty CP Chứng khoán SSI','Chứng khoán','HOSE','VN30',32000,1970,9000,30,1.6,13,25],
+['FPT','Công ty CP FPT','Công nghệ','HOSE','VN30',135000,1470,65000,14,0.6,28,40],
+['MWG','Công ty CP Đầu tư Thế Giới Di Động','Bán lẻ','HOSE','VN30',62000,1470,135000,3,1.1,15,15],
+['VJC','Công ty CP Hàng không Vietjet','Hàng không & Du lịch','HOSE','VN30',105000,590,68000,3,2.2,10,0],
+['VRE','Công ty CP Vincom Retail','Bất động sản','HOSE','VN30',24000,2270,9500,45,0.35,12,0],
+['BCM','Tổng Công ty Đầu tư và Phát triển Công nghiệp','Khu công nghiệp','HOSE','VN30',62000,1035,8000,30,1.0,16,20],
+['BVH','Tập đoàn Bảo Việt','Bảo hiểm','HOSE','VN30',48000,742,42000,6,5.0,9,35],
+['ACV','Tổng Công ty Cảng hàng không Việt Nam','Vận tải & Logistics','UPCOM','VNMIDCAP',118000,2177,22000,45,0.4,18,20],
+['BSR','Công ty CP Lọc hóa dầu Bình Sơn','Dầu khí','UPCOM','VNMIDCAP',22000,3100,125000,4,0.5,10,30],
+['VTP','Tổng Công ty CP Bưu chính Viettel','Vận tải & Logistics','UPCOM','VNMIDCAP',92000,122,22000,4,0.8,20,15],
+['CTR','Tổng Công ty CP Công trình Viettel','Xây dựng & VLXD','UPCOM','VNMIDCAP',128000,114,12000,6,1.2,25,20],
+['VEA','Tổng Công ty Máy động lực và Máy nông nghiệp','Ô tô & Phụ trợ','UPCOM','VNMIDCAP',42000,1328,6000,60,0.15,25,90],
+['GEX','Công ty CP Tập đoàn GELEX','Công nghiệp','HOSE','VNMIDCAP',24000,860,32000,5,1.8,12,10],
+['REE','Công ty CP Cơ Điện Lạnh','Điện & Nước','HOSE','VNMIDCAP',72000,470,9000,25,0.6,14,30],
+['DGC','Công ty CP Tập đoàn Hóa chất Đức Giang','Hóa chất','HOSE','VNMIDCAP',98000,380,11000,28,0.3,22,25],
+['DPM','Tổng Công ty Phân bón và Hóa chất Dầu khí','Hóa chất','HOSE','VNMIDCAP',36000,620,14000,12,0.4,16,70],
+['DCM','Công ty CP Phân bón Dầu khí Cà Mau','Hóa chất','HOSE','VNMIDCAP',34000,530,14000,13,0.35,17,60],
+['HSG','Công ty CP Tập đoàn Hoa Sen','Thép','HOSE','VNMIDCAP',19000,620,38000,3,1.3,9,10],
+['NKG','Công ty CP Thép Nam Kim','Thép','HOSE','VNMIDCAP',22000,320,24000,3,1.4,10,10],
+['VND','Công ty CP Chứng khoán VNDIRECT','Chứng khoán','HOSE','VNMIDCAP',16000,1520,6000,25,1.5,10,20],
+['VHC','Công ty CP Vĩnh Hoàn','Nông nghiệp','HOSE','VNMIDCAP',68000,220,12000,12,0.35,15,30],
+['VCI','Công ty CP Chứng khoán Vietcap','Chứng khoán','HOSE','VNMIDCAP',38000,720,4500,30,1.2,14,20],
+['SHS','Công ty CP Chứng khoán Sài Gòn - Hà Nội','Chứng khoán','HNX','VNMIDCAP',14000,890,3000,25,1.3,12,20],
+['PAN','Công ty CP Tập đoàn PAN','Nông nghiệp','HOSE','VNMIDCAP',26000,220,16000,5,1.0,13,25],
+['DBC','Công ty CP Tập đoàn Dabaco Việt Nam','Nông nghiệp','HOSE','VNMIDCAP',32000,340,14000,7,1.1,16,15],
+['BAF','Công ty CP Nông nghiệp BAF Việt Nam','Nông nghiệp','HOSE','VNMIDCAP',36000,300,8000,6,1.2,15,10],
+['HAG','Công ty CP Hoàng Anh Gia Lai','Nông nghiệp','HOSE','VNMIDCAP',12000,1060,7000,15,1.6,12,0],
+['SBT','Công ty CP Thành Thành Công - Biên Hòa','Thực phẩm & Đồ uống','HOSE','VNMIDCAP',15000,780,26000,3,1.2,7,15],
+['KDC','Công ty CP Tập đoàn KIDO','Thực phẩm & Đồ uống','HOSE','VNMIDCAP',58000,290,11000,4,0.9,8,30],
+['QNS','Công ty CP Đường Quảng Ngãi','Thực phẩm & Đồ uống','UPCOM','VNMIDCAP',48000,360,10000,20,0.4,22,60],
+['TLG','Công ty CP Tập đoàn Thiên Long','Công nghiệp','HOSE','VNMIDCAP',62000,88,4000,12,0.4,18,50],
+['BMP','Công ty CP Nhựa Bình Minh','Xây dựng & VLXD','HOSE','VNMIDCAP',128000,82,5500,20,0.2,25,90],
+['NTP','Công ty CP Nhựa Thiếu niên Tiền Phong','Xây dựng & VLXD','HNX','VNMIDCAP',58000,130,6000,12,0.3,20,70],
+['VCS','Công ty CP VICOSTONE','Xây dựng & VLXD','HNX','VNMIDCAP',68000,160,5000,18,0.5,20,60],
+['PTB','Công ty CP Phú Tài','Xây dựng & VLXD','HOSE','VNMIDCAP',62000,68,6500,7,0.7,15,35],
+['VIX','Công ty CP Chứng khoán VIX','Chứng khoán','HOSE','VNMIDCAP',18000,1400,3500,40,0.8,16,0],
+['VGC','Tổng Công ty Viglacera - CTCP','Xây dựng & VLXD','HOSE','VNMIDCAP',42000,448,14000,12,1.0,15,25],
+['VCG','Tổng Công ty CP Vinaconex','Xây dựng & VLXD','HOSE','VNMIDCAP',22000,600,15000,6,1.5,10,15],
+['CTD','Công ty CP Xây dựng Coteccons','Xây dựng & VLXD','HOSE','VNMIDCAP',68000,103,22000,2,1.2,4,0],
+['FTS','Công ty CP Chứng khoán FPT','Chứng khoán','HOSE','VNMIDCAP',32000,300,2000,28,1.2,14,20],
+['LCG','Công ty CP Lizen','Xây dựng & VLXD','HOSE','VNMIDCAP',12000,200,3000,6,1.0,10,15],
+['PC1','Công ty CP Tập đoàn PC1','Xây dựng & VLXD','HOSE','VNMIDCAP',26000,380,11000,6,1.4,11,20],
+['CII','Công ty CP Đầu tư Hạ tầng Kỹ thuật TP.HCM','Xây dựng & VLXD','HOSE','VNMIDCAP',16000,550,6000,12,2.0,8,10],
+['GMD','Công ty CP Gemadept','Vận tải & Logistics','HOSE','VNMIDCAP',68000,420,5000,35,0.4,17,30],
+['HAH','Công ty CP Vận tải và Xếp dỡ Hải An','Vận tải & Logistics','HOSE','VNMIDCAP',52000,130,4000,25,0.9,20,20],
+['PVT','Tổng Công ty CP Vận tải Dầu khí','Vận tải & Logistics','HOSE','VNMIDCAP',28000,380,12000,12,0.9,14,30],
+['PVD','Tổng Công ty CP Khoan và Dịch vụ Khoan Dầu khí','Dầu khí','HOSE','VNMIDCAP',26000,556,9000,8,0.7,10,0],
+['PVS','Tổng Công ty CP Dịch vụ Kỹ thuật Dầu khí','Dầu khí','HNX','VNMIDCAP',32000,478,22000,5,0.6,11,30],
+['OIL','Tổng Công ty Dầu Việt Nam - CTCP','Dầu khí','UPCOM','VNMIDCAP',12000,1030,90000,0.6,0.8,4,20],
+['BWE','Công ty CP Nước - Môi trường Bình Dương','Điện & Nước','HOSE','VNMIDCAP',48000,220,4200,25,0.8,15,30],
+['TDM','Công ty CP Nước Thủ Dầu Một','Điện & Nước','HOSE','VNMIDCAP',52000,110,1200,35,0.4,16,30],
+['NT2','Công ty CP Điện lực Dầu khí Nhơn Trạch 2','Điện & Nước','HOSE','VNMIDCAP',24000,288,7000,6,0.6,10,80],
+['PGV','Tổng Công ty Phát điện 3 - CTCP','Điện & Nước','UPCOM','VNMIDCAP',26000,1120,45000,6,2.2,9,40],
+['GEG','Công ty CP Điện Gia Lai','Điện & Nước','HOSE','VNMIDCAP',16000,320,2500,15,2.0,8,15],
+['BSI','Công ty CP Chứng khoán BIDV','Chứng khoán','HOSE','VNMIDCAP',42000,200,1500,28,1.2,12,20],
+['IDC','Tổng Công ty IDICO - CTCP','Khu công nghiệp','HNX','VNMIDCAP',52000,330,8000,35,0.8,22,40],
+['KBC','Tổng Công ty Phát triển Đô thị Kinh Bắc','Khu công nghiệp','HOSE','VNMIDCAP',28000,768,5000,30,0.9,12,0],
+['SZC','Công ty CP Sonadezi Châu Đức','Khu công nghiệp','HOSE','VNMIDCAP',38000,120,1200,40,0.7,18,40],
+['SIP','Công ty CP Đầu tư Sài Gòn VRG','Khu công nghiệp','HOSE','VNMIDCAP',78000,210,7000,30,0.6,22,30],
+['PHR','Công ty CP Cao su Phước Hòa','Khu công nghiệp','HOSE','VNMIDCAP',52000,135,2000,40,0.3,16,60],
+['DXG','Công ty CP Tập đoàn Đất Xanh','Bất động sản','HOSE','VNMIDCAP',18000,880,5000,12,1.3,9,0],
+['PDR','Công ty CP Phát triển Bất động sản Phát Đạt','Bất động sản','HOSE','VNMIDCAP',22000,900,2500,20,1.6,10,0],
+['NLG','Công ty CP Đầu tư Nam Long','Bất động sản','HOSE','VNMIDCAP',32000,385,6000,15,0.8,10,10],
+['KDH','Công ty CP Đầu tư và Kinh doanh Nhà Khang Điền','Bất động sản','HOSE','VNMIDCAP',34000,1010,3500,25,0.6,10,0],
+['DIG','Tổng Công ty CP Đầu tư Phát triển Xây dựng','Bất động sản','HOSE','VNMIDCAP',18000,640,2000,12,1.2,6,0],
+['TCH','Công ty CP Đầu tư Dịch vụ Tài chính Hoàng Huy','Bất động sản','HOSE','VNMIDCAP',14000,670,4000,20,0.4,10,20],
+['NVL','Công ty CP Tập đoàn Đầu tư Địa ốc No Va','Bất động sản','HOSE','VNMIDCAP',12000,1950,5000,5,2.5,2,0],
+['FRT','Công ty CP Bán lẻ Kỹ thuật số FPT','Bán lẻ','HOSE','VNMIDCAP',165000,136,42000,1.2,2.0,12,10],
+['DGW','Công ty CP Thế Giới Số','Bán lẻ','HOSE','VNMIDCAP',46000,220,24000,2.5,1.0,14,25],
+['PNJ','Công ty CP Vàng bạc Đá quý Phú Nhuận','Bán lẻ','HOSE','VNMIDCAP',96000,340,38000,5,0.6,20,40],
+['MSB','Ngân hàng TMCP Hàng Hải Việt Nam','Ngân hàng','HOSE','VNMIDCAP',13000,2600,9000,35,11,13,10],
+['LPB','Ngân hàng TMCP Lộc Phát Việt Nam','Ngân hàng','HOSE','VNMIDCAP',32000,2560,12000,40,12,20,10],
+['EIB','Ngân hàng TMCP Xuất Nhập khẩu Việt Nam','Ngân hàng','HOSE','VNMIDCAP',20000,1870,7000,30,12,9,10],
+['OCB','Ngân hàng TMCP Phương Đông','Ngân hàng','HOSE','VNMIDCAP',12000,2470,8000,33,11,11,10],
+['NAB','Ngân hàng TMCP Nam Á','Ngân hàng','HOSE','VNMIDCAP',16000,1500,6000,35,11,13,10],
+['HCM','Công ty CP Chứng khoán TP. Hồ Chí Minh','Chứng khoán','HOSE','VNMIDCAP',28000,1080,4000,30,1.3,13,25],
+['HUT','Công ty CP Tasco','Ô tô & Phụ trợ','HNX','VNMIDCAP',18000,900,25000,2,2.0,5,0]
+];
+const RESERVE=new Set(['GEG','TDM','LCG','BSI','NAB','OCB']);
+const LIMIT={HOSE:.07,HNX:.10,UPCOM:.15};
+const tickSize=(p,ex)=>ex!=='HOSE'?100:(p<10000?10:p<50000?50:100);
+const roundTick=(p,ex,mode)=>{const t=tickSize(p,ex);return mode==='down'?Math.floor(p/t)*t:mode==='up'?Math.ceil(p/t)*t:Math.round(p/t)*t};
+
+/* ---------- build universe ---------- */
+const ALERT_TYPES=[
+ ['TTM_DISCREPANCY','Lệch TTM giữa hai phương pháp','Chênh lệch vượt ngưỡng cho phép giữa YTD+FY−YTD và tổng 4 quý standalone.'],
+ ['RESTATEMENT','Số liệu kỳ trước trình bày lại','Báo cáo mới trình bày lại số so sánh; cần đánh giá lại toàn bộ chuỗi liên quan.'],
+ ['SCOPE_MISMATCH','Khác phạm vi hợp nhất','Tử số hợp nhất trong khi mẫu số riêng lẻ — không được ghép thành tỷ số.'],
+ ['MISSING_OPENING_BAL','Thiếu số dư đầu kỳ','Mẫu số bình quân tạm dùng số cuối kỳ; tỷ số bị hạ cấp xuống Degraded.'],
+ ['AWAITING_REVIEW','Chờ soát xét / kiểm toán','Báo cáo tự lập chưa được soát xét; chưa đủ điều kiện gắn nhãn Verified.'],
+ ['CLASSIFICATION_CHANGE','Thay đổi phân loại chỉ tiêu','Mapping kế toán đổi phiên bản; kết quả phải gắn mapping version mới.'],
+ ['IFRS_VAS_DUAL','Song song IFRS và VAS','Hai chuẩn cùng tồn tại; lưu riêng, không tự động trộn chuỗi.']
+];
+const ROLES=['Chủ tịch HĐQT','Tổng Giám đốc','Thành viên HĐQT','Giám đốc Tài chính','Phó TGĐ','Người có liên quan'];
+const FIRST_NAMES=['Nguyễn Văn','Trần Thị','Lê Hoàng','Phạm Minh','Đỗ Thị','Hoàng Anh','Vũ Đức','Bùi Thị','Đặng Quốc','Ngô Thanh'];
+const LAST_NAMES=['An','Bình','Châu','Dũng','Giang','Hà','Hùng','Khoa','Lan','Long','Minh','Nam','Phúc','Quân','Sơn','Thảo','Trang','Tuấn','Vinh','Yến'];
+
+function buildStock(row,i){
+  const [tk,name,sector,ex,basket,price0,shares,rev0,nm0,de0,roe0,payout0]=row;
+  const r=mulberry32(1000+i*977);
+  const j=(m)=>1+(r()-.5)*m;
+  const ref=roundTick(price0*j(.05),ex);
+  const lim=LIMIT[ex];
+  const ceil=roundTick(ref*(1+lim),ex,'down'), floor=roundTick(ref*(1-lim),ex,'up');
+  const price=roundTick(clamp(ref*(1+(r()-.44)*lim*.72),floor,ceil),ex);
+  const revenue=rev0*j(.1), netMargin=clamp(nm0*j(.16),.3,70);
+  const ni=revenue*netMargin/100;
+  const roe=clamp(roe0*j(.14),.8,45);
+  const equity=ni/(roe/100);
+  const bvps=equity*1000/shares, eps=ni*1000/shares;
+  const de=de0*j(.12), assets=equity*(1+de);
+  const roa=ni/assets*100;
+  const payout=clamp(payout0*j(.2),0,95);
+  const dps=eps*payout/100, divYield=dps/price*100;
+  const pe=price/eps, pb=price/bvps;
+  const beta=clamp((SECT_BETA[sector]||1)*j(.22),.35,2.3);
+  const mcap=price*shares/1000;
+  const revGrowth=(r()*44-11), earnGrowth=(r()*70-22);
+  const grossMargin=sector==='Ngân hàng'?null:sector==='Chứng khoán'?null:clamp(netMargin*2.6+r()*14,6,62);
+  const ebitdaMargin=clamp(netMargin*1.9+r()*8,3,72);
+  const ebitda=revenue*ebitdaMargin/100;
+  const netDebt=equity*de*.62, netDebtEbitda=ebitda>0?netDebt/ebitda:0;
+  const cfo=ni*(.55+r()*.95), capex=revenue*(.02+r()*.09), fcf=cfo-capex;
+  const prevRoa=roa*(.72+r()*.5), prevDe=de*(.86+r()*.34), prevTurn=revenue/assets*(.85+r()*.3);
+  const prevGM=grossMargin==null?null:grossMargin*(.9+r()*.22);
+  const turn=revenue/assets;
+  const fs=[ni>0,cfo>0,roa>prevRoa,cfo>ni,de<prevDe,r()>.42,r()>.78,grossMargin==null?r()>.5:grossMargin>prevGM,turn>prevTurn];
+  const fScore=fs.filter(Boolean).length;
+  const statusRoll=r();
+  const status=statusRoll<.70?'Verified':statusRoll<.90?'Pending Review':'Estimated';
+  const audit=status==='Verified'?(r()>.45?'Kiểm toán':'Soát xét'):'Tự lập';
+  const pub=new Date(Date.UTC(2026,9,26+Math.floor(r()*6),2+Math.floor(r()*7),15+Math.floor(r()*40)));
+  const ext=new Date(pub.getTime()+(2+r()*9)*3600e3);
+  const ver=status==='Verified'?new Date(ext.getTime()+(6+r()*40)*3600e3):null;
+  const nAlert=status==='Verified'?(r()>.82?1:0):status==='Pending Review'?2:1;
+  const alerts=[];
+  for(let k=0;k<nAlert;k++){const a=ALERT_TYPES[Math.floor(r()*ALERT_TYPES.length)];alerts.push({id:tk+'-A'+k,ticker:tk,code:a[0],title:a[1],detail:a[2],severity:a[0]==='SCOPE_MISMATCH'||a[0]==='TTM_DISCREPANCY'?'Cao':'Trung bình'})}
+  const foreignOwn=clamp(r()*38+(basket==='VN30'?12:2),0,49);
+  const stateOwn=r()>.62?clamp(r()*72,5,96):0;
+  const room=r()>.78?100:clamp(Math.round(foreignOwn+r()*22),0,100);
+  const majors=[];let acc=stateOwn;
+  const nMaj=3+Math.floor(r()*3);
+  for(let k=0;k<nMaj;k++){const p=clamp(k===0?Math.max(stateOwn,8+r()*26):3+r()*11,1,60);acc+=k===0?0:p;
+    majors.push({name:(k===0&&stateOwn>0)?'Nhà nước / SCIC':(FIRST_NAMES[Math.floor(r()*10)]+' '+LAST_NAMES[Math.floor(r()*20)])+(r()>.6?' · tổ chức liên quan':''),pct:Math.min(p,60),type:k===0&&stateOwn>0?'Nhà nước':r()>.5?'Tổ chức':'Cá nhân'})}
+  const insiders=[];
+  const nIns=Math.floor(r()*4);
+  for(let k=0;k<nIns;k++){
+    const reg=Math.round((r()*1800+40))*1000;
+    const exe=Math.round(reg*(r()*.98)/1000)*1000;
+    const ws=new Date(Date.UTC(2026,9+Math.floor(r()*2),1+Math.floor(r()*24)));
+    const we=new Date(ws.getTime()+(14+Math.floor(r()*16))*864e5);
+    insiders.push({name:FIRST_NAMES[Math.floor(r()*10)]+' '+LAST_NAMES[Math.floor(r()*20)],role:ROLES[Math.floor(r()*ROLES.length)],
+      type:['BUY','SELL','ESOP','PLEDGE','UNPLEDGE'][Math.floor(r()*5)],reg,exe,ws:dstr(ws),we:dstr(we),
+      pub:dstr(new Date(ws.getTime()-(2+Math.floor(r()*5))*864e5))})}
+  const hist=[];{let v=ref;const rr=mulberry32(500+i*31);for(let k=249;k>=0;k--){hist[k]=v;v=v/(1+(rr()-.492)*.021)}}
+  hist[249]=price;
+  const qs=[];const qn=['Q4/24','Q1/25','Q2/25','Q3/25','Q4/25','Q1/26','Q2/26','Q3/26'];
+  for(let k=0;k<8;k++){const seas=[1.18,.88,.98,1.02,1.2,.9,1.0,1.05][k];const g=1+revGrowth/100*(k/7);
+    const rv=revenue/4*seas*g*j(.1);const pr=rv*netMargin/100*j(.18);qs.push({q:qn[k],rev:rv,profit:pr,margin:pr/rv*100})}
+  const vintage=(label,pubD,f)=>({label,published:pubD,pe:pe*f,pb:pb*f,roe:roe*(2-f),eps:eps*f,bvps:bvps*(2-f),divYield:divYield/f,price:roundTick(ref*f,ex)});
+  const vintages=[vintage('Q1/2026','2026-04-28',.90+r()*.06),vintage('Q2/2026','2026-07-29',.95+r()*.05),
+    {label:'Q3/2026',published:dstr(pub),pe,pb,roe,eps,bvps,divYield,price}];
+  return {ticker:tk,name,sector,exchange:ex,basket,reserve:RESERVE.has(tk),ref,ceil,floor,price,open:roundTick(ref*(1+(r()-.5)*.012),ex),
+    shares,revenue,netMargin,ni,roe,equity,bvps,eps,de,assets,roa,payout,dps,divYield,pe,pb,beta,mcap,
+    revGrowth,earnGrowth,grossMargin,ebitdaMargin,ebitda,netDebt,netDebtEbitda,cfo,capex,fcf,turn,fs,fScore,
+    status,audit,alerts,pub:pub.toISOString(),ext:ext.toISOString(),ver:ver?ver.toISOString():null,
+    foreignOwn,stateOwn,room,majors,insiders,hist,qs,vintages,
+    volume:Math.round(shares*1000*(.0016+r()*.011)),forNet:(r()-.46)*mcap*.004,
+    ps:price/(revenue*1000/shares),evEbitda:(mcap+netDebt)/ebitda,
+    docId:'DOC-'+tk+'-2026Q3-'+String(1000+Math.floor(r()*8999)),
+    mapVer:'v'+(2+Math.floor(r()*3))+'.'+Math.floor(r()*9),
+    ttmMethod:r()>.32?'YTD + FY − YTD':'4 quý standalone',
+    pscore:Math.round(clamp(fScore/9*46+roe/40*26+(status==='Verified'?18:status==='Pending Review'?9:3)+(divYield/10)*10,4,99))};
+}
+const STOCKS=SEED.map(buildStock);
+const BY=Object.fromEntries(STOCKS.map(s=>[s.ticker,s]));
+const TICKERS=STOCKS.map(s=>s.ticker);
+
+/* index history */
+const capRef=STOCKS.reduce((a,s)=>a+s.ref*s.shares,0);
+const IDX_BASE=1685.42;
+const idxHist=(()=>{const r=mulberry32(77);const out=[];let v=IDX_BASE;for(let i=249;i>=0;i--){out[i]=v;v=v/(1+(r()-.492)*.0105)}return out})();
+
+/* ---------- state ---------- */
+const DEF={query:'',basket:'ALL',exchange:'ALL',sector:'ALL',status:'ALL',maxPE:60,maxPB:12,minROE:0,minDiv:0,maxBeta:2.5,minCapIdx:0,
+  verifiedOnly:false,hideAlerts:false,pit:false,pitDate:'2026-09-30',sort:{key:'mcap',dir:-1},density:'standard',mapMode:'sector',sectMetric:'cap'};
+const state=Object.assign({},DEF,{
+  selected:new Set(),watchlist:LS.get('watchlist',['VCB','FPT','HPG','TCB','DGC']),
+  notes:LS.get('notes',{}),savedViews:LS.get('views',[{id:'v1',name:'Giá trị · ROE cao',f:{minROE:18,maxPE:18,maxPB:3.2}}]),
+  compare:['VCB','FPT','HPG'],live:true,sound:LS.get('sound',true),
+  columns:LS.get('columns',{name:true,sector:true,pos:true,vol:true,val:true,cap:true,pe:true,pb:true,roe:true,div:true,beta:true,fscore:true,status:true,spark:true}),
+  resolved:new Set(LS.get('resolved',[])),drawer:null,dwTab:'overview',range:60,valuation:{},idxSeries:idxHist.slice()
+});
+const COLDEF=[
+ {k:'name',l:'Doanh nghiệp',cls:'l',opt:true},{k:'sector',l:'Ngành',cls:'l',opt:true},
+ {k:'price',l:'Giá',sort:'price'},{k:'chg',l:'±%',sort:'chg'},
+ {k:'pos',l:'Vị thế giá',opt:true},{k:'vol',l:'KL (cp)',sort:'volume',opt:true},{k:'val',l:'GTGD',sort:'value',opt:true},
+ {k:'cap',l:'Vốn hóa',sort:'mcap',opt:true},{k:'pe',l:'P/E',sort:'pe',opt:true},{k:'pb',l:'P/B',sort:'pb',opt:true},
+ {k:'roe',l:'ROE %',sort:'roe',opt:true},{k:'div',l:'Cổ tức %',sort:'divYield',opt:true},{k:'beta',l:'Beta',sort:'beta',opt:true},
+ {k:'fscore',l:'F-Score',sort:'fScore',opt:true},{k:'status',l:'Dữ liệu',opt:true},{k:'spark',l:'30 phiên',opt:true}
+];
+
+/* ---------- audio ---------- */
+const Audio2={ctx:null,
+  init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},
+  blip(freq,dur,vol,type){if(!state.sound)return;this.init();if(!this.ctx)return;
+    if(this.ctx.state==='suspended')this.ctx.resume();
+    const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+dur+.02)},
+  tick(up){this.blip(up?880:520,.07,.016,'triangle')},
+  click(){this.blip(660,.05,.02,'sine')},
+  ok(){this.blip(720,.09,.028);setTimeout(()=>this.blip(1080,.12,.024),70)},
+  del(){this.blip(300,.14,.026,'sawtooth')}
+};
+let lastSnd=0;
+function tickSound(up){const n=performance.now();if(n-lastSnd<300)return;lastSnd=n;Audio2.tick(up)}
+
+/* ---------- toasts ---------- */
+function toast(title,msg,opts){
+  opts=opts||{};
+  const el=document.createElement('div');el.className='toast';
+  const c=opts.type==='danger'?'var(--coral)':opts.type==='warn'?'var(--amber)':'var(--jade)';
+  const ic=opts.type==='danger'?'✕':opts.type==='warn'?'!':'✓';
+  el.innerHTML='<div class="toast-ic" style="background:'+c+'22;color:'+c+'">'+ic+'</div><div class="toast-c"><b>'+esc(title)+'</b><small>'+esc(msg||'')+'</small></div>'+(opts.undo?'<button class="toast-undo">Hoàn tác</button>':'')+'<div class="toast-bar" style="background:'+c+'"></div>';
+  $('#toasts').appendChild(el);
+  let done=false;
+  const close=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),260)};
+  const tm=setTimeout(close,6000);
+  if(opts.undo){$('.toast-undo',el).onclick=()=>{clearTimeout(tm);opts.undo();close();toast('Đã hoàn tác',opts.undoMsg||'Thao tác trước đã được khôi phục.')}}
+  el.addEventListener('click',e=>{if(!e.target.closest('.toast-undo')){clearTimeout(tm);close()}});
+  return close;
+}
+
+/* ---------- fundamentals with PIT ---------- */
+function fund(s){
+  if(!state.pit)return {pe:s.pe,pb:s.pb,roe:s.roe,eps:s.eps,bvps:s.bvps,divYield:s.divYield,label:'Q3/2026',published:s.pub.slice(0,10),stale:false,missing:false};
+  const d=state.pitDate;
+  let v=null;for(const x of s.vintages){if(x.published<=d)v=x}
+  if(!v)return {pe:null,pb:null,roe:null,eps:null,bvps:null,divYield:null,label:'Chưa công bố',published:null,stale:true,missing:true};
+  return {pe:v.pe,pb:v.pb,roe:v.roe,eps:v.eps,bvps:v.bvps,divYield:v.divYield,label:v.label,published:v.published,stale:v.label!=='Q3/2026',missing:false};
+}
+const chgPct=s=>(s.price-s.ref)/s.ref*100;
+const value=s=>s.price*s.volume/1e9;
+const priceClass=s=>s.price>=s.ceil?'ceil':s.price<=s.floor?'floor':s.price>s.ref?'up':s.price<s.ref?'down':'flat';
+const capFromIdx=i=>i<=0?0:Math.round(Math.pow(i/100,2.6)*520000);
+
+/* ---------- filtering ---------- */
+function filtered(){
+  const q=norm(state.query.trim());
+  const minCap=capFromIdx(state.minCapIdx);
+  let out=STOCKS.filter(s=>{
+    if(state.basket==='RESERVE'){if(!s.reserve)return false}
+    else if(state.basket!=='ALL'&&s.basket!==state.basket)return false;
+    if(state.exchange!=='ALL'&&s.exchange!==state.exchange)return false;
+    if(state.sector!=='ALL'&&s.sector!==state.sector)return false;
+    if(state.status!=='ALL'&&s.status!==state.status)return false;
+    if(state.verifiedOnly&&s.status!=='Verified')return false;
+    if(state.hideAlerts&&s.alerts.some(a=>!state.resolved.has(a.id)))return false;
+    const f=fund(s);
+    if(f.missing)return false;
+    if(f.pe!=null&&f.pe>state.maxPE)return false;
+    if(f.pb!=null&&f.pb>state.maxPB)return false;
+    if(f.roe!=null&&f.roe<state.minROE)return false;
+    if(f.divYield!=null&&f.divYield<state.minDiv)return false;
+    if(s.beta>state.maxBeta)return false;
+    if(s.mcap<minCap)return false;
+    if(q){const hay=norm(s.ticker+' '+s.name+' '+s.sector+' '+s.exchange);if(!q.split(/\s+/).every(t=>hay.includes(t)))return false}
+    return true;
+  });
+  const k=state.sort.key,d=state.sort.dir;
+  const getv=s=>{const f=fund(s);switch(k){case 'chg':return chgPct(s);case 'value':return value(s);case 'pe':return f.pe;case 'pb':return f.pb;case 'roe':return f.roe;case 'divYield':return f.divYield;case 'ticker':return s.ticker;case 'name':return s.name;case 'sector':return s.sector;default:return s[k]}};
+  out.sort((a,b)=>{const x=getv(a),y=getv(b);if(x==null)return 1;if(y==null)return -1;
+    if(typeof x==='string')return x.localeCompare(y,'vi')*d;return (x-y)*d});
+  return out;
+}
+
+/* ---------- sparkline ---------- */
+function sparkPath(vals,w,h){
+  const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rg=(mx-mn)||1;
+  return vals.map((v,i)=>(i?'L':'M')+(i/(vals.length-1)*w).toFixed(1)+' '+((1-(v-mn)/rg)*(h-3)+1.5).toFixed(1)).join(' ');
+}
+function sparkSVG(s){
+  const v=s.hist.slice(-30);const up=v[v.length-1]>=v[0];
+  return '<svg class="spark" width="62" height="19" viewBox="0 0 62 19"><path d="'+sparkPath(v,62,19)+'" fill="none" stroke="'+(up?'#00E29A':'#FF4D6D')+'" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- board ---------- */
+let rowMap={};
+function headHTML(){
+  let h='<th class="stick" style="width:34px"><input type="checkbox" class="cb" id="cbAll" aria-label="Chọn tất cả"></th><th class="l" style="width:96px"><button class="th-btn'+(state.sort.key==='ticker'?' sorted':'')+'" data-sort="ticker">MÃ <span class="ar">'+(state.sort.dir>0?'▲':'▼')+'</span></button></th>';
+  COLDEF.forEach(c=>{
+    if(c.opt&&!state.columns[c.k])return;
+    const sorted=state.sort.key===(c.sort||c.k);
+    h+='<th class="'+(c.cls||'')+'">'+(c.sort?'<button class="th-btn'+(sorted?' sorted':'')+'" data-sort="'+c.sort+'">'+c.l+' <span class="ar">'+(state.sort.dir>0?'▲':'▼')+'</span></button>':c.l)+'</th>';
+  });
+  return h;
+}
+function cellsHTML(s){
+  const f=fund(s),cp=chgPct(s),pc=priceClass(s);
+  const pos=clamp((s.price-s.floor)/((s.ceil-s.floor)||1),0,1)*100;
+  const st=s.status==='Verified'?'b-ok':s.status==='Pending Review'?'b-warn':'b-est';
+  const stc=s.status==='Verified'?'var(--jade)':s.status==='Pending Review'?'var(--amber)':'var(--violet)';
+  let h='<td class="stick"><div class="tk-cell"><button class="star'+(state.watchlist.includes(s.ticker)?' on':'')+'" data-star="'+s.ticker+'" aria-label="Theo dõi '+s.ticker+'">★</button><span class="tk-sym">'+s.ticker+'</span></div></td>';
+  const C=state.columns;
+  if(C.name)h+='<td class="l"><div class="nm-cell" title="'+esc(s.name)+'">'+esc(s.name)+'</div></td>';
+  if(C.sector)h+='<td class="l"><span class="sect-chip">'+esc(s.sector)+'</span></td>';
+  h+='<td class="num '+pc+'" data-c="price">'+N(s.price/1000,2)+'</td>';
+  h+='<td class="num" data-c="chg"><span class="badge bg-'+pc+' '+pc+'">'+PCT(cp)+'</span></td>';
+  if(C.pos)h+='<td><span class="pos-bar" title="Sàn '+N(s.floor,0)+' · Trần '+N(s.ceil,0)+'"><i style="left:'+pos.toFixed(1)+'%" data-c="pos"></i></span></td>';
+  if(C.vol)h+='<td class="num" data-c="vol">'+N(s.volume,0)+'</td>';
+  if(C.val)h+='<td class="num" data-c="val">'+N(value(s),1)+'</td>';
+  if(C.cap)h+='<td class="num" data-c="cap">'+N(s.mcap,0)+'</td>';
+  if(C.pe)h+='<td class="num" data-c="pe" style="color:'+(f.pe!=null&&f.pe<12?'var(--jade)':f.pe!=null&&f.pe>30?'var(--coral)':'inherit')+'">'+N(f.pe,1)+'</td>';
+  if(C.pb)h+='<td class="num" data-c="pb">'+N(f.pb,2)+'</td>';
+  if(C.roe)h+='<td class="num" data-c="roe" style="color:'+(f.roe>=18?'var(--jade)':f.roe<8?'var(--muted)':'inherit')+'">'+N(f.roe,1)+'</td>';
+  if(C.div)h+='<td class="num" data-c="div">'+N(f.divYield,1)+'</td>';
+  if(C.beta)h+='<td class="num" data-c="beta">'+N(s.beta,2)+'</td>';
+  if(C.fscore)h+='<td data-c="fs"><span class="fscore" title="Piotroski F-Score '+s.fScore+'/9">'+s.fs.map(b=>'<i class="'+(b?'f'+(s.fScore>=7?'':s.fScore>=4?' mid':' low'):'')+'"></i>').join('')+'</span></td>';
+  if(C.status)h+='<td data-c="status"><span class="badge '+st+'"><span class="dot" style="background:'+stc+'"></span>'+(s.status==='Verified'?'Verified':s.status==='Pending Review'?'Pending':'Estimated')+'</span></td>';
+  if(C.spark)h+='<td data-c="spark">'+sparkSVG(s)+'</td>';
+  return h;
+}
+function renderBoard(){
+  const rows=filtered();
+  $('#boardHead').innerHTML=headHTML();
+  const body=$('#boardBody');
+  rowMap={};
+  if(!rows.length){
+    body.innerHTML='';
+    $('#boardEmpty').innerHTML='<div class="empty"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l4.5 4.5M8 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><h4>Không có mã nào khớp bộ lọc</h4><p>Thử nới lỏng ngưỡng định giá hoặc bỏ bớt điều kiện ngành.</p><button class="btn btn-amber" id="emptyReset">Đặt lại toàn bộ bộ lọc</button></div>';
+    $('#emptyReset').onclick=resetFilters;
+  }else{
+    $('#boardEmpty').innerHTML='';
+    const frag=document.createDocumentFragment();
+    rows.forEach(s=>{
+      const tr=document.createElement('tr');
+      tr.dataset.tk=s.ticker;
+      if(state.selected.has(s.ticker))tr.classList.add('sel');
+      if(state.pit&&fund(s).stale)tr.classList.add('pit-old');
+      tr.innerHTML='<td class="stick"><input type="checkbox" class="cb" data-cb="'+s.ticker+'"'+(state.selected.has(s.ticker)?' checked':'')+' aria-label="Chọn '+s.ticker+'"></td>'+cellsHTML(s);
+      frag.appendChild(tr);rowMap[s.ticker]=tr;
+    });
+    body.innerHTML='';body.appendChild(frag);
+  }
+  $('#matchCount').textContent=rows.length;
+  $('#boardTable').className='board d-'+state.density;
+  const cbAll=$('#cbAll');
+  if(cbAll){const n=rows.filter(s=>state.selected.has(s.ticker)).length;cbAll.checked=n>0&&n===rows.length;cbAll.indeterminate=n>0&&n<rows.length}
+  updateBulk();
+  $('#pitBadge').style.display=state.pit?'inline-flex':'none';
+  $('#pitBadgeDate').textContent=dfmt(state.pitDate);
+}
+function patchRow(s){
+  const tr=rowMap[s.ticker];if(!tr)return;
+  const f=fund(s),cp=chgPct(s),pc=priceClass(s);
+  const set=(k,txt,cls)=>{const el=tr.querySelector('[data-c="'+k+'"]');if(!el)return;
+    if(txt!=null)el.innerHTML=txt; if(cls!=null){el.className=el.className.replace(/\b(up|down|flat|ceil|floor)\b/g,'').trim();el.classList.add(cls)}};
+  set('price',N(s.price/1000,2),pc+' num');
+  set('chg','<span class="badge bg-'+pc+' '+pc+'">'+PCT(cp)+'</span>');
+  set('vol',N(s.volume,0));set('val',N(value(s),1));set('cap',N(s.mcap,0));
+  set('pe',N(f.pe,1));set('pb',N(f.pb,2));
+  set('spark',sparkSVG(s));
+  const pos=tr.querySelector('[data-c="pos"]');if(pos)pos.style.left=(clamp((s.price-s.floor)/((s.ceil-s.floor)||1),0,1)*100).toFixed(1)+'%';
+  const pcell=tr.querySelector('[data-c="price"]');
+  if(pcell&&!reduced){pcell.classList.remove('flash-up','flash-down');void pcell.offsetWidth;pcell.classList.add(cp>=0?'flash-up':'flash-down')}
+}
+function updateBulk(){
+  const n=state.selected.size;
+  $('#bulkBar').classList.toggle('on',n>0);
+  $('#bulkCount').textContent=n+' mã đã chọn';
+}
+
+/* ---------- market metrics ---------- */
+function marketStats(){
+  let up=0,down=0,flat=0,ce=0,fl=0,cap=0,liq=0,fr=0,capR=0,c30=0,c30r=0,cm=0,cmr=0;
+  STOCKS.forEach(s=>{const c=chgPct(s);
+    if(s.price>=s.ceil)ce++;else if(s.price<=s.floor)fl++;else if(c>0.001)up++;else if(c<-0.001)down++;else flat++;
+    cap+=s.mcap;capR+=s.ref*s.shares/1000;liq+=value(s);fr+=s.forNet;
+    if(s.basket==='VN30'){c30+=s.mcap;c30r+=s.ref*s.shares/1000}else{cm+=s.mcap;cmr+=s.ref*s.shares/1000}});
+  return {up,down,flat,ce,fl,cap,liq,fr,
+    idx:IDX_BASE*cap/capR, vn30:1892.6*c30/c30r, mid:2140.3*cm/cmr,
+    idxChg:(cap/capR-1)*100, v30Chg:(c30/c30r-1)*100, midChg:(cm/cmr-1)*100};
+}
+function renderMarket(){
+  const m=marketStats();
+  const cls=m.idxChg>=0?'up':'down';
+  $('#idxVal').textContent=N(m.idx,2);$('#idxVal').className=cls;
+  $('#idxChg').className='hero-chg '+cls;
+  $('#idxChg').innerHTML=(m.idxChg>=0?'▲':'▼')+' '+N(Math.abs(m.idx-m.idx/(1+m.idxChg/100)),2)+' <span>('+PCT(m.idxChg)+')</span>';
+  $('#navIdx').textContent=N(m.idx,2);$('#navIdx').className=cls;
+  $('#navIdxChg').textContent=PCT(m.idxChg);$('#navIdxChg').className=cls;
+  $('#mLiq').textContent=N(m.liq,0)+' tỷ';
+  $('#mFor').innerHTML='<span class="'+(m.fr>=0?'up':'down')+'">'+(m.fr>=0?'mua ròng ':'bán ròng ')+N(Math.abs(m.fr),0)+' tỷ</span>';
+  $('#mTime').textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('#vn30Val').textContent=N(m.vn30,2);$('#vn30Val').className=m.v30Chg>=0?'up':'down';
+  $('#vn30Chg').textContent=PCT(m.v30Chg);$('#vn30Chg').className=m.v30Chg>=0?'up':'down';
+  $('#midVal').textContent=N(m.mid,2);$('#midVal').className=m.midChg>=0?'up':'down';
+  $('#midChg').textContent=PCT(m.midChg);$('#midChg').className=m.midChg>=0?'up':'down';
+  $('#capVal').textContent=N(m.cap/1000,1);
+  const tot=100;
+  const seg=[['ce','var(--violet)',m.ce],['up','var(--jade)',m.up],['flat','var(--amber)',m.flat],['down','var(--coral)',m.down],['fl','var(--cyan)',m.fl]];
+  $('#breadthBar').innerHTML=seg.map(x=>'<div style="width:'+(x[2]/tot*100)+'%;background:'+x[1]+'"></div>').join('');
+  $('#breadthLegend').innerHTML=[['Trần',m.ce,'ceil'],['Tăng',m.up,'up'],['TC',m.flat,'flat'],['Giảm',m.down,'down'],['Sàn',m.fl,'floor']]
+    .map(x=>'<div><small>'+x[0]+'</small><b class="'+x[2]+'">'+x[1]+'</b></div>').join('');
+  $('#breadthRatio').textContent=m.up+'/'+m.down+' · '+(m.up>=m.down?'NGHIÊNG TĂNG':'NGHIÊNG GIẢM');
+  const sorted=STOCKS.slice().sort((a,b)=>chgPct(b)-chgPct(a));
+  const mk=list=>list.map(s=>'<div class="mover" data-open="'+s.ticker+'"><b>'+s.ticker+'</b><span class="'+priceClass(s)+'">'+PCT(chgPct(s))+'</span></div>').join('');
+  $('#moversUp').innerHTML=mk(sorted.slice(0,5));
+  $('#moversDown').innerHTML=mk(sorted.slice(-5).reverse());
+  const verified=STOCKS.filter(s=>s.status==='Verified').length;
+  const avgRoe=STOCKS.reduce((a,s)=>a+s.roe,0)/100;
+  const avgPe=STOCKS.map(s=>s.pe).sort((a,b)=>a-b)[50];
+  const highDiv=STOCKS.filter(s=>s.divYield>=5).length;
+  const kpis=[
+    ['VỐN HÓA TOÀN RỔ',big(m.cap),'100 doanh nghiệp','var(--amber)'],
+    ['THANH KHOẢN PHIÊN',N(m.liq,0)+' tỷ','GTGD khớp lệnh tích lũy','var(--cyan)'],
+    ['P/E TRUNG VỊ',N(avgPe,1)+'x','TTM · nhất quán phiên bản','var(--blue)'],
+    ['ROE BÌNH QUÂN',N(avgRoe,1)+'%','LNST / VCSH bình quân','var(--jade)'],
+    ['CỔ TỨC ≥ 5%',highDiv+' mã','Nhóm thu nhập tiền mặt','var(--violet)'],
+    ['ĐÃ KIỂM CHỨNG',verified+'/100','Verified · có người phê duyệt','var(--lime)']
+  ];
+  $('#kpis').innerHTML=kpis.map(k=>'<div class="card kpi" style="--kpi-c:'+k[3]+'"><small>'+k[0]+'</small><b style="color:'+k[3]+'">'+k[1]+'</b><i>'+k[2]+'</i></div>').join('');
+}
+
+/* ---------- strip ---------- */
+function renderStrip(){
+  const one=STOCKS.map(s=>'<div class="tick" data-open="'+s.ticker+'" data-strip="'+s.ticker+'"><b>'+s.ticker+'</b><span class="'+priceClass(s)+'" data-sp>'+N(s.price/1000,2)+'</span><span class="'+priceClass(s)+'" data-sc>'+PCT(chgPct(s),1)+'</span></div>').join('');
+  $('#stripTrack').innerHTML=one+one;
+}
+function patchStrip(s){
+  const pc=priceClass(s);
+  $$('[data-strip="'+s.ticker+'"]').forEach(el=>{
+    const p=$('[data-sp]',el),c=$('[data-sc]',el);
+    p.textContent=N(s.price/1000,2);p.className=pc;c.textContent=PCT(chgPct(s),1);c.className=pc;
+  });
+}
+
+/* ---------- charts ---------- */
+const charts=new Map();
+function reg(id,draw){charts.set(id,draw);draw()}
+function cvSetup(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect();
+  const w=Math.max(10,r.width),h=Math.max(10,r.height);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function gridLines(ctx,w,h,pad,n){
+  ctx.strokeStyle='rgba(146,178,224,.09)';ctx.lineWidth=1;
+  for(let i=0;i<=n;i++){const y=pad.t+(h-pad.t-pad.b)*i/n;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}
+}
+function drawIdx(){
+  const cv=$('#idxChart');if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const data=state.idxSeries.slice(-state.range);
+  data[data.length-1]=marketStats().idx;
+  const pad={l:52,r:12,t:14,b:22};
+  const mn=Math.min.apply(null,data),mx=Math.max.apply(null,data),rg=(mx-mn)||1;
+  const lo=mn-rg*.12,hi=mx+rg*.12;
+  const X=i=>pad.l+(w-pad.l-pad.r)*i/(data.length-1);
+  const Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  gridLines(ctx,w,h,pad,4);
+  ctx.font='10px JetBrains Mono, monospace';ctx.fillStyle='#66788F';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const v=hi-(hi-lo)*i/4;ctx.fillText(N(v,0),pad.l-8,pad.t+(h-pad.t-pad.b)*i/4+3)}
+  const up=data[data.length-1]>=data[0];
+  const c1=up?'#00E29A':'#FF4D6D',c2=up?'rgba(0,226,154,':'rgba(255,77,109,';
+  const g=ctx.createLinearGradient(0,pad.t,0,h-pad.b);
+  g.addColorStop(0,c2+'.34)');g.addColorStop(1,c2+'0)');
+  ctx.beginPath();ctx.moveTo(X(0),Y(data[0]));
+  data.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));
+  ctx.lineTo(X(data.length-1),h-pad.b);ctx.lineTo(X(0),h-pad.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=c1;ctx.lineWidth=2;ctx.lineJoin='round';ctx.shadowColor=c2+'.55)';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+  const lx=X(data.length-1),ly=Y(data[data.length-1]);
+  ctx.beginPath();ctx.arc(lx,ly,4,0,7);ctx.fillStyle=c1;ctx.fill();
+  ctx.beginPath();ctx.arc(lx,ly,8,0,7);ctx.strokeStyle=c2+'.4)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(pad.l,ly);ctx.lineTo(w-pad.r,ly);ctx.strokeStyle=c2+'.32)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign='left';ctx.fillStyle='#66788F';
+  const step=Math.max(1,Math.floor(data.length/5));
+  for(let i=0;i<data.length;i+=step){const d=new Date(Date.now()-(data.length-1-i)*864e5);ctx.fillText(d.getDate()+'/'+(d.getMonth()+1),X(i),h-6)}
+}
+function drawScatter(){
+  const cv=$('#scatterChart');if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const pad={l:46,r:16,t:16,b:34};
+  const pts=STOCKS.filter(s=>s.pe>0&&s.pe<70&&s.roe>0);
+  const maxPE=70,maxROE=Math.max(40,Math.ceil(Math.max.apply(null,pts.map(s=>s.roe))/5)*5);
+  const maxCap=Math.max.apply(null,STOCKS.map(s=>s.mcap));
+  gridLines(ctx,w,h,pad,4);
+  ctx.font='10px JetBrains Mono, monospace';ctx.fillStyle='#66788F';
+  ctx.textAlign='right';for(let i=0;i<=4;i++){const v=maxROE*(1-i/4);ctx.fillText(N(v,0)+'%',pad.l-7,pad.t+(h-pad.t-pad.b)*i/4+3)}
+  ctx.textAlign='center';for(let i=0;i<=7;i++){const v=maxPE*i/7;ctx.fillText(N(v,0),pad.l+(w-pad.l-pad.r)*i/7,h-12)}
+  ctx.fillStyle='#93A5C2';ctx.font='10px Be Vietnam Pro, sans-serif';
+  ctx.fillText('P/E (TTM)',(w+pad.l)/2,h-1);
+  ctx.save();ctx.translate(11,(h-pad.b+pad.t)/2);ctx.rotate(-Math.PI/2);ctx.fillText('ROE (%)',0,0);ctx.restore();
+  const med=STOCKS.map(s=>s.pe).sort((a,b)=>a-b)[50];
+  const mx=pad.l+(w-pad.l-pad.r)*med/maxPE;
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,176,32,.35)';ctx.beginPath();ctx.moveTo(mx,pad.t);ctx.lineTo(mx,h-pad.b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,176,32,.75)';ctx.font='9px JetBrains Mono, monospace';ctx.textAlign='left';ctx.fillText('P/E trung vị '+N(med,1),mx+4,pad.t+10);
+  const store=[];
+  pts.sort((a,b)=>b.mcap-a.mcap).forEach(s=>{
+    const x=pad.l+(w-pad.l-pad.r)*clamp(s.pe/maxPE,0,1);
+    const y=pad.t+(h-pad.t-pad.b)*(1-clamp(s.roe/maxROE,0,1));
+    const r=4+Math.sqrt(s.mcap/maxCap)*17;
+    const c=sectColor(s.sector);
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c+'2E';ctx.fill();
+    ctx.strokeStyle=c+'C0';ctx.lineWidth=1.3;ctx.stroke();
+    if(r>11){ctx.fillStyle='#E9EFFA';ctx.font='700 9px JetBrains Mono, monospace';ctx.textAlign='center';ctx.fillText(s.ticker,x,y+3)}
+    store.push({x,y,r,s});
+  });
+  cv._pts=store;
+  $('#scatterLegend').innerHTML=SECTORS.filter(s=>STOCKS.some(x=>x.sector===s)).map(s=>'<span><i style="background:'+sectColor(s)+'"></i>'+esc(s)+'</span>').join('');
+}
+function drawHist(){
+  const cv=$('#roeHist');if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const bins=[[0,5],[5,10],[10,15],[15,20],[20,25],[25,30],[30,100]];
+  const counts=bins.map(b=>STOCKS.filter(s=>s.roe>=b[0]&&s.roe<b[1]).length);
+  const mx=Math.max.apply(null,counts)||1;
+  const pad={l:30,r:12,t:14,b:32};
+  const bw=(w-pad.l-pad.r)/bins.length;
+  gridLines(ctx,w,h,pad,3);
+  ctx.font='9px JetBrains Mono, monospace';
+  const cols=['#FF4D6D','#FF9F45','#FFB020','#B6F24A','#00E29A','#22D3EE','#4C8DFF'];
+  bins.forEach((b,i)=>{
+    const bh=(h-pad.t-pad.b)*counts[i]/mx;
+    const x=pad.l+bw*i+bw*.16,y=h-pad.b-bh,ww=bw*.68;
+    const g=ctx.createLinearGradient(0,y,0,h-pad.b);g.addColorStop(0,cols[i]);g.addColorStop(1,cols[i]+'33');
+    ctx.fillStyle=g;ctx.beginPath();
+    const rr=Math.min(5,ww/2);
+    ctx.moveTo(x,h-pad.b);ctx.lineTo(x,y+rr);ctx.quadraticCurveTo(x,y,x+rr,y);ctx.lineTo(x+ww-rr,y);ctx.quadraticCurveTo(x+ww,y,x+ww,y+rr);ctx.lineTo(x+ww,h-pad.b);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#E9EFFA';ctx.textAlign='center';ctx.font='700 10px JetBrains Mono, monospace';
+    if(counts[i])ctx.fillText(counts[i],x+ww/2,y-5);
+    ctx.fillStyle='#66788F';ctx.font='9px JetBrains Mono, monospace';
+    ctx.fillText(b[1]===100?'30+':b[0]+'–'+b[1],x+ww/2,h-12);
+  });
+  ctx.fillStyle='#93A5C2';ctx.font='10px Be Vietnam Pro, sans-serif';ctx.textAlign='center';ctx.fillText('Khoảng ROE (%)',(w+pad.l)/2,h-1);
+}
+function drawDonut(){
+  const cv=$('#dqDonut');if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const counts=[['Verified',STOCKS.filter(s=>s.status==='Verified').length,'#00E29A'],
+    ['Pending Review',STOCKS.filter(s=>s.status==='Pending Review').length,'#FFB020'],
+    ['Estimated',STOCKS.filter(s=>s.status==='Estimated').length,'#B45CFF']];
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-8,r=R*.62;
+  let a=-Math.PI/2;
+  counts.forEach(c=>{const sw=c[1]/100*Math.PI*2;
+    ctx.beginPath();ctx.arc(cx,cy,R,a+.012,a+sw-.012);ctx.arc(cx,cy,r,a+sw-.012,a+.012,true);ctx.closePath();
+    ctx.fillStyle=c[2]+'D0';ctx.fill();ctx.strokeStyle='#070B15';ctx.lineWidth=2;ctx.stroke();a+=sw});
+  ctx.fillStyle='#E9EFFA';ctx.textAlign='center';ctx.font='700 26px JetBrains Mono, monospace';
+  ctx.fillText(counts[0][1],cx,cy+3);
+  ctx.fillStyle='#66788F';ctx.font='9px JetBrains Mono, monospace';ctx.fillText('VERIFIED',cx,cy+18);
+  $('#dqLegend').innerHTML=counts.map(c=>'<span><i style="background:'+c[2]+'"></i>'+c[0]+' · <b class="num">'+c[1]+'</b></span>').join('');
+}
+const AXES=['Tăng trưởng','Sinh lời','Định giá','An toàn TC','Cổ tức','Chất lượng DL'];
+function radarVals(s){
+  return [clamp((s.revGrowth+15)/55*100,3,100),clamp(s.roe/35*100,3,100),clamp((40-s.pe)/38*100,3,100),
+    clamp((2.6-s.de)/2.6*100,3,100),clamp(s.divYield/10*100,3,100),clamp(s.pscore,3,100)];
+}
+const CMP_COL=['#FFB020','#22D3EE','#B45CFF','#00E29A'];
+function drawRadar(){
+  const cv=$('#radarChart');if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const cx=w/2,cy=h/2+4,R=Math.min(w,h)/2-40;
+  const n=AXES.length;
+  const ang=i=>-Math.PI/2+i/n*Math.PI*2;
+  for(let ring=1;ring<=4;ring++){
+    ctx.beginPath();
+    for(let i=0;i<n;i++){const a=ang(i),r=R*ring/4;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.closePath();ctx.strokeStyle='rgba(146,178,224,'+(ring===4?.22:.09)+')';ctx.lineWidth=1;ctx.stroke();
+  }
+  for(let i=0;i<n;i++){const a=ang(i);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(146,178,224,.1)';ctx.stroke();
+    const lx=cx+Math.cos(a)*(R+22),ly=cy+Math.sin(a)*(R+16);
+    ctx.fillStyle='#93A5C2';ctx.font='600 10px Be Vietnam Pro, sans-serif';
+    ctx.textAlign=Math.abs(Math.cos(a))<.3?'center':(Math.cos(a)>0?'left':'right');
+    ctx.fillText(AXES[i],lx,ly+3)}
+  const list=state.compare.filter(t=>BY[t]);
+  list.forEach((t,k)=>{
+    const s=BY[t],vals=radarVals(s),c=CMP_COL[k%4];
+    ctx.beginPath();
+    vals.forEach((v,i)=>{const a=ang(i),r=R*clamp(v,0,100)/100;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    ctx.closePath();ctx.fillStyle=c+'22';ctx.fill();
+    ctx.setLineDash(k?[6,3+k]:[]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+    vals.forEach((v,i)=>{const a=ang(i),r=R*clamp(v,0,100)/100;ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,0,7);ctx.fillStyle=c;ctx.fill()});
+  });
+  if(!list.length){ctx.fillStyle='#66788F';ctx.font='12px Be Vietnam Pro, sans-serif';ctx.textAlign='center';ctx.fillText('Chọn ít nhất một mã để vẽ hồ sơ',cx,cy)}
+  $('#radarLegend').innerHTML=list.map((t,k)=>'<span><i style="background:'+CMP_COL[k%4]+'"></i><b class="num">'+t+'</b> · '+esc(BY[t].sector)+'</span>').join('');
+}
+function drawBars(cvId,labels,series,fmt){
+  const cv=$('#'+cvId);if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const pad={l:52,r:12,t:16,b:28};
+  const all=[].concat.apply([],series.map(s=>s.data));
+  const mx=Math.max.apply(null,all)*1.14||1;
+  gridLines(ctx,w,h,pad,4);
+  ctx.font='9px JetBrains Mono, monospace';ctx.fillStyle='#66788F';ctx.textAlign='right';
+  for(let i=0;i<=4;i++)ctx.fillText(N(mx*(1-i/4),0),pad.l-7,pad.t+(h-pad.t-pad.b)*i/4+3);
+  const gw=(w-pad.l-pad.r)/labels.length;
+  labels.forEach((lb,i)=>{
+    series.forEach((se,j)=>{
+      const bw=gw*.72/series.length;
+      const x=pad.l+gw*i+gw*.14+bw*j;
+      const bh=(h-pad.t-pad.b)*clamp(se.data[i]/mx,0,1);
+      const y=h-pad.b-bh;
+      const g=ctx.createLinearGradient(0,y,0,h-pad.b);g.addColorStop(0,se.color);g.addColorStop(1,se.color+'40');
+      ctx.fillStyle=g;ctx.fillRect(x,y,Math.max(2,bw-2),bh);
+    });
+    ctx.fillStyle='#66788F';ctx.textAlign='center';ctx.font='9px JetBrains Mono, monospace';
+    ctx.fillText(lb,pad.l+gw*i+gw/2,h-10);
+  });
+}
+function drawLine(cvId,labels,vals,color,unit){
+  const cv=$('#'+cvId);if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const pad={l:44,r:12,t:14,b:26};
+  const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rg=(mx-mn)||1;
+  const lo=mn-rg*.25,hi=mx+rg*.25;
+  gridLines(ctx,w,h,pad,3);
+  ctx.font='9px JetBrains Mono, monospace';ctx.fillStyle='#66788F';ctx.textAlign='right';
+  for(let i=0;i<=3;i++)ctx.fillText(N(hi-(hi-lo)*i/3,1),pad.l-7,pad.t+(h-pad.t-pad.b)*i/3+3);
+  const X=i=>pad.l+(w-pad.l-pad.r)*i/(vals.length-1),Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  const g=ctx.createLinearGradient(0,pad.t,0,h-pad.b);g.addColorStop(0,color+'44');g.addColorStop(1,color+'00');
+  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.lineTo(X(vals.length-1),h-pad.b);ctx.lineTo(X(0),h-pad.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),2.6,0,7);ctx.fillStyle=color;ctx.fill()});
+  ctx.textAlign='center';ctx.fillStyle='#66788F';
+  labels.forEach((l,i)=>{if(i%2===0||vals.length<6)ctx.fillText(l,X(i),h-9)});
+}
+function drawPrice(cvId,s){
+  const cv=$('#'+cvId);if(!cv||!cv.offsetParent)return;
+  const {ctx,w,h}=cvSetup(cv);
+  const data=s.hist.slice(-120).slice();data[data.length-1]=s.price;
+  const pad={l:50,r:10,t:12,b:22};
+  const mn=Math.min.apply(null,data),mx=Math.max.apply(null,data),rg=(mx-mn)||1;
+  const lo=mn-rg*.1,hi=mx+rg*.1;
+  const X=i=>pad.l+(w-pad.l-pad.r)*i/(data.length-1),Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  gridLines(ctx,w,h,pad,3);
+  ctx.font='9px JetBrains Mono, monospace';ctx.fillStyle='#66788F';ctx.textAlign='right';
+  for(let i=0;i<=3;i++)ctx.fillText(N((hi-(hi-lo)*i/3)/1000,1),pad.l-6,pad.t+(h-pad.t-pad.b)*i/3+3);
+  const up=data[data.length-1]>=data[0],c=up?'#00E29A':'#FF4D6D';
+  const g=ctx.createLinearGradient(0,pad.t,0,h-pad.b);g.addColorStop(0,c+'3A');g.addColorStop(1,c+'00');
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.lineTo(X(data.length-1),h-pad.b);ctx.lineTo(X(0),h-pad.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=c;ctx.lineWidth=1.9;ctx.lineJoin='round';ctx.stroke();
+  const ry=Y(s.ref);ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,176,32,.5)';ctx.beginPath();ctx.moveTo(pad.l,ry);ctx.lineTo(w-pad.r,ry);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,176,32,.85)';ctx.textAlign='left';ctx.fillText('TC',pad.l+3,ry-4);
+}
+let rzT;
+window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{charts.forEach((fn,id)=>{try{fn()}catch(e){}})},160)});
+
+/* ---------- heatmap ---------- */
+function heatColor(c,s){
+  if(s.price>=s.ceil)return['#8B3FBF','#F3E8FF'];
+  if(s.price<=s.floor)return['#0E7490','#CFFAFE'];
+  if(Math.abs(c)<.05)return['#3F3A22','#FFE9B8'];
+  const t=clamp(Math.abs(c)/7,0,1);
+  if(c>0){const l=18+t*30;return['hsl(158 72% '+l+'%)','#EAFBF4']}
+  const l=20+t*26;return['hsl(348 76% '+l+'%)','#FFEEF1'];
+}
+function renderHeat(){
+  const el=$('#heat');
+  el.className='heat '+(state.mapMode==='sector'?'sect-mode':'tk-mode');
+  if(state.mapMode==='sector'){
+    const groups=SECTORS.map(s=>{const list=STOCKS.filter(x=>x.sector===s);if(!list.length)return null;
+      const cap=list.reduce((a,x)=>a+x.mcap,0);
+      const chg=list.reduce((a,x)=>a+chgPct(x)*x.mcap,0)/cap;
+      return {s,n:list.length,cap,chg,roe:list.reduce((a,x)=>a+x.roe,0)/list.length}}).filter(Boolean).sort((a,b)=>b.cap-a.cap);
+    const mxc=Math.max.apply(null,groups.map(g=>g.cap));
+    el.innerHTML=groups.map(g=>{const[bg,fg]=heatColor(g.chg,{price:1,ref:1,ceil:2,floor:0});
+      return '<button class="tile" data-sect="'+esc(g.s)+'" style="background:'+bg+';color:'+fg+'"><div><b>'+esc(g.s)+'</b><br><small>'+g.n+' mã · '+big(g.cap)+'</small></div><div><span class="t-ch">'+PCT(g.chg)+'</span><div class="t-bar"><i style="width:'+(g.cap/mxc*100).toFixed(1)+'%"></i></div></div></button>'}).join('');
+  }else{
+    el.innerHTML=STOCKS.slice().sort((a,b)=>b.mcap-a.mcap).map(s=>{const c=chgPct(s);const[bg,fg]=heatColor(c,s);
+      return '<button class="tile" data-open="'+s.ticker+'" style="background:'+bg+';color:'+fg+';min-height:66px;padding:9px 10px"><span class="t-tk">'+s.ticker+'</span><div><span class="t-ch">'+PCT(c,1)+'</span><br><small>'+N(s.price/1000,1)+'</small></div></button>'}).join('');
+  }
+}
+function renderSectBars(){
+  const m=state.sectMetric;
+  const groups=SECTORS.map(s=>{const list=STOCKS.filter(x=>x.sector===s);if(!list.length)return null;
+    const cap=list.reduce((a,x)=>a+x.mcap,0);
+    const pes=list.map(x=>x.pe).sort((a,b)=>a-b);
+    return {s,cap,roe:list.reduce((a,x)=>a+x.roe,0)/list.length,pe:pes[Math.floor(pes.length/2)],
+      chg:list.reduce((a,x)=>a+chgPct(x)*x.mcap,0)/cap,div:list.reduce((a,x)=>a+x.divYield,0)/list.length,n:list.length}}).filter(Boolean);
+  const val=g=>m==='cap'?g.cap:m==='roe'?g.roe:m==='pe'?g.pe:m==='div'?g.div:g.chg;
+  groups.sort((a,b)=>val(b)-val(a));
+  const mx=Math.max.apply(null,groups.map(g=>Math.abs(val(g))))||1;
+  const fmt=v=>m==='cap'?big(v):m==='pe'?N(v,1)+'x':N(v,1)+'%';
+  $('#sectBars').innerHTML=groups.map(g=>{const v=val(g);const c=m==='chg'?(v>=0?'var(--jade)':'var(--coral)'):sectColor(g.s);
+    return '<div class="hbar-row"><span class="n" title="'+esc(g.s)+'">'+esc(g.s)+'</span><span class="hbar-track"><i class="hbar-fill" style="width:'+(Math.abs(v)/mx*100).toFixed(1)+'%;background:'+c+'"></i></span><span class="v" style="color:'+c+'">'+fmt(v)+'</span></div>'}).join('');
+}
+function renderCapBars(){
+  const top=STOCKS.slice().sort((a,b)=>b.mcap-a.mcap).slice(0,12);
+  const mx=top[0].mcap;
+  $('#capBars').innerHTML=top.map(s=>'<div class="hbar-row" data-open="'+s.ticker+'" style="cursor:pointer"><span class="n"><b class="num" style="color:var(--amber)">'+s.ticker+'</b> <span style="color:var(--dim)">'+esc(s.sector)+'</span></span><span class="hbar-track"><i class="hbar-fill" style="width:'+(s.mcap/mx*100).toFixed(1)+'%;background:linear-gradient(90deg,'+sectColor(s.sector)+','+sectColor(s.sector)+'66)"></i></span><span class="v">'+N(s.mcap,0)+'</span></div>').join('');
+}
+
+/* ---------- compare ---------- */
+function renderCompare(){
+  const slots=$('#cmpSlots');
+  let h='';
+  for(let i=0;i<4;i++){
+    const t=state.compare[i];
+    if(t&&BY[t]){const s=BY[t];
+      h+='<div class="slot filled" style="border-color:'+CMP_COL[i]+'55"><div class="slot-h"><span class="slot-tk" style="color:'+CMP_COL[i]+'">'+t+'</span><button class="btn btn-sm btn-icon" data-cmpdel="'+t+'" aria-label="Bỏ '+t+'">✕</button></div><div class="slot-nm">'+esc(s.name)+'</div><div class="slot-px"><b>'+N(s.price/1000,2)+'</b><span class="'+priceClass(s)+'">'+PCT(chgPct(s))+'</span></div><div style="font-size:10px;color:var(--dim)">P/E '+N(s.pe,1)+' · ROE '+N(s.roe,1)+'%</div></div>';
+    }else{
+      h+='<div class="slot"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">Vị trí '+(i+1)+'</div><select data-cmpadd="'+i+'" style="height:30px"><option value="">Chọn mã…</option>'+TICKERS.filter(x=>!state.compare.includes(x)).map(x=>'<option>'+x+'</option>').join('')+'</select></div>';
+    }
+  }
+  slots.innerHTML=h;
+  const list=state.compare.filter(t=>BY[t]);
+  const rows=[['Giá (nghìn đ)',s=>N(s.price/1000,2),null],['Vốn hóa (tỷ)',s=>N(s.mcap,0),'max'],
+    ['P/E (TTM)',s=>N(s.pe,1),'min'],['P/B',s=>N(s.pb,2),'min'],['EV/EBITDA',s=>N(s.evEbitda,1),'min'],
+    ['ROE (%)',s=>N(s.roe,1),'max'],['ROA (%)',s=>N(s.roa,2),'max'],['Biên LNST (%)',s=>N(s.netMargin,1),'max'],
+    ['Tăng trưởng DT (%)',s=>N(s.revGrowth,1),'max'],['Tăng trưởng LN (%)',s=>N(s.earnGrowth,1),'max'],
+    ['Nợ/VCSH (x)',s=>N(s.de,2),'min'],['Nợ ròng/EBITDA',s=>N(s.netDebtEbitda,2),'min'],
+    ['Cổ tức (%)',s=>N(s.divYield,2),'max'],['Beta',s=>N(s.beta,2),'min'],['F-Score /9',s=>s.fScore,'max'],
+    ['Điểm chất lượng',s=>s.pscore,'max'],['Trạng thái DL',s=>s.status,null]];
+  const raw={};rows.forEach(r=>{raw[r[0]]=list.map(t=>{const s=BY[t];const k=r[0];
+    switch(k){case 'Vốn hóa (tỷ)':return s.mcap;case 'P/E (TTM)':return s.pe;case 'P/B':return s.pb;case 'EV/EBITDA':return s.evEbitda;
+      case 'ROE (%)':return s.roe;case 'ROA (%)':return s.roa;case 'Biên LNST (%)':return s.netMargin;
+      case 'Tăng trưởng DT (%)':return s.revGrowth;case 'Tăng trưởng LN (%)':return s.earnGrowth;case 'Nợ/VCSH (x)':return s.de;
+      case 'Nợ ròng/EBITDA':return s.netDebtEbitda;case 'Cổ tức (%)':return s.divYield;case 'Beta':return s.beta;
+      case 'F-Score /9':return s.fScore;case 'Điểm chất lượng':return s.pscore;default:return null}})});
+  let th='<thead><tr><th>Chỉ tiêu</th>'+list.map((t,i)=>'<th style="color:'+CMP_COL[i]+'">'+t+'</th>').join('')+'</tr></thead><tbody>';
+  if(!list.length)th+='<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:26px">Chưa chọn mã nào</td></tr>';
+  rows.forEach(r=>{
+    const vals=raw[r[0]];let best=null;
+    if(r[2]&&vals.length){const nums=vals.filter(v=>v!=null&&isFinite(v));if(nums.length)best=r[2]==='max'?Math.max.apply(null,nums):Math.min.apply(null,nums)}
+    th+='<tr><td>'+r[0]+'</td>'+list.map((t,i)=>'<td class="'+(best!=null&&vals[i]===best?'best':'')+'">'+r[1](BY[t])+'</td>').join('')+'</tr>';
+  });
+  $('#cmpTable').innerHTML=th+'</tbody>';
+  drawRadar();
+}
+
+/* ---------- watchlist & notes ---------- */
+function renderWatchlist(){
+  const el=$('#wlList');
+  $('#wlCount').textContent='· '+state.watchlist.length+' mã';
+  $('#wlAdd').innerHTML='<option value="">+ Thêm mã…</option>'+TICKERS.filter(t=>!state.watchlist.includes(t)).map(t=>'<option>'+t+'</option>').join('');
+  if(!state.watchlist.length){el.innerHTML='<div class="empty" style="padding:38px 18px"><h4>Danh mục trống</h4><p>Thêm mã từ bảng giá bằng biểu tượng ★ hoặc ô chọn bên trên.</p></div>';return}
+  el.innerHTML=state.watchlist.map((t,i)=>{const s=BY[t];if(!s)return '';
+    const nn=(state.notes[t]||[]).length;
+    return '<div class="wl-row" draggable="true" data-wl="'+t+'" data-i="'+i+'"><span class="wl-grip">⠿</span><span class="wl-tk">'+t+'</span><span class="wl-nm">'+esc(s.name)+'</span><span class="num">'+N(s.price/1000,2)+'</span><span class="num '+priceClass(s)+'">'+PCT(chgPct(s))+'</span><span class="num hide-s" style="color:var(--muted)">'+N(s.pe,1)+'x</span><span class="wl-acts"><button class="btn btn-sm btn-icon" data-open="'+t+'" title="Mở hồ sơ'+(nn?' · '+nn+' ghi chú':'')+'">'+(nn?'📝':'›')+'</button><button class="btn btn-sm btn-icon btn-danger" data-wldel="'+t+'" aria-label="Xóa '+t+'">✕</button></span></div>'}).join('');
+}
+function renderNoteFeed(){
+  const all=[];Object.keys(state.notes).forEach(t=>(state.notes[t]||[]).forEach(n=>all.push(Object.assign({ticker:t},n))));
+  all.sort((a,b)=>b.updated-a.updated);
+  $('#noteCount').textContent=all.length+' GHI CHÚ';
+  if(!all.length){$('#noteFeed').innerHTML='<div class="empty" style="padding:34px 12px"><h4>Chưa có ghi chú</h4><p>Mở hồ sơ một mã và vào tab “Ghi chú” để lưu luận điểm đầu tư của bạn.</p></div>';return}
+  $('#noteFeed').innerHTML=all.slice(0,14).map(n=>'<div class="note"><div class="note-h"><b class="num" style="color:var(--amber);cursor:pointer" data-open="'+n.ticker+'">'+n.ticker+'</b><small>'+tfmt(new Date(n.updated).toISOString())+'</small></div><p>'+esc(n.text)+'</p></div>').join('');
+}
+function renderSavedViews(){
+  const el=$('#svList');
+  if(!state.savedViews.length){el.innerHTML='<span style="font-size:11px;color:var(--dim)">Chưa có bộ lọc nào được lưu.</span>';return}
+  el.innerHTML=state.savedViews.map(v=>'<span class="sv"><button data-svload="'+v.id+'" style="color:var(--text)">'+esc(v.name)+'</button><button data-svupd="'+v.id+'" title="Cập nhật theo bộ lọc hiện tại">⟳</button><button data-svdel="'+v.id+'" title="Xóa">✕</button></span>').join('');
+}
+function currentFilters(){
+  const o={};['query','basket','exchange','sector','status','maxPE','maxPB','minROE','minDiv','maxBeta','minCapIdx','verifiedOnly','hideAlerts','pit','pitDate'].forEach(k=>o[k]=state[k]);return o;
+}
+function applyFilters(f){Object.assign(state,f);syncControls();renderBoard()}
+function resetFilters(){Object.assign(state,JSON.parse(JSON.stringify(DEF)));state.sort={key:'mcap',dir:-1};syncControls();renderBoard();toast('Đã đặt lại','Toàn bộ điều kiện lọc trở về mặc định.')}
+
+/* ---------- alerts / dq ---------- */
+function allAlerts(){const a=[];STOCKS.forEach(s=>s.alerts.forEach(x=>a.push(x)));return a}
+function renderAlerts(){
+  const list=allAlerts();
+  const open=list.filter(a=>!state.resolved.has(a.id)).length;
+  $('#alertCount').textContent=open+' MỞ / '+list.length+' TỔNG';
+  $('#alertList').innerHTML=list.map(a=>{
+    const done=state.resolved.has(a.id);
+    return '<div class="alert-row'+(done?' done':'')+'"><span class="alert-tk" data-open="'+a.ticker+'">'+a.ticker+'</span><span class="alert-msg"><b>'+esc(a.title)+'</b>'+esc(a.detail)+'</span><span class="hide-s"><span class="badge '+(a.severity==='Cao'?'b-danger':'b-warn')+'">'+a.severity+'</span></span><span><button class="btn btn-sm '+(done?'':'btn-cyan')+'" data-alert="'+a.id+'">'+(done?'Mở lại':'Đã xử lý')+'</button></span></div>'}).join('');
+}
+function renderDQ(){
+  const verified=STOCKS.filter(s=>s.status==='Verified').length;
+  const withVer=STOCKS.filter(s=>s.ver).length;
+  const lineage=100;
+  const open=allAlerts().filter(a=>!state.resolved.has(a.id)).length;
+  const stats=[['Độ phủ entity master','100/100','var(--jade)'],['Truy vết lineage đầy đủ',lineage+'%','var(--jade)'],
+    ['Có người phê duyệt',withVer+'/100','var(--cyan)'],['Nhãn Verified',verified+'%','var(--jade)'],
+    ['Cảnh báo chưa đóng',open,'var(--amber)'],['Độ trễ công bố → nạp','~3,4 giờ','var(--cyan)'],
+    ['Phiên bản mapping','v2.x / v3.x','var(--muted)'],['Chế độ lưu','Append-only','var(--jade)']];
+  $('#dqStats').innerHTML=stats.map(s=>'<div class="dq-stat"><span style="color:var(--muted)">'+s[0]+'</span><b style="color:'+s[2]+'">'+s[1]+'</b></div>').join('');
+  drawDonut();renderAlerts();
+}
+
+/* ---------- drawer ---------- */
+function openDrawer(tk){
+  const s=BY[tk];if(!s)return;
+  state.drawer=tk;state.dwTab='overview';
+  Audio2.click();
+  $('#drawer').style.setProperty('--dw-c',sectColor(s.sector)+'40');
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');document.body.classList.add('locked');
+  $$('.dw-tab').forEach(b=>b.classList.toggle('on',b.dataset.t==='overview'));
+  renderDrawerHead();renderDrawerBody();
+  $('#dwBody').scrollTop=0;
+}
+function closeDrawer(){
+  state.drawer=null;$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');document.body.classList.remove('locked');
+  ['dwPrice','dwBars','dwMargin'].forEach(id=>charts.delete(id));
+}
+function renderDrawerHead(){
+  const s=BY[state.drawer];if(!s)return;
+  const c=chgPct(s),pc=priceClass(s);
+  $('#dwTk').textContent=s.ticker;$('#dwTk').style.color=sectColor(s.sector);
+  $('#dwNm').textContent=s.name;
+  $('#dwTags').innerHTML='<span class="badge '+(s.basket==='VN30'?'b-vn30':'b-mid')+'">'+s.basket+'</span>'+(s.reserve?'<span class="badge b-res">DỰ PHÒNG</span>':'')+'<span class="badge b-info">'+s.exchange+'</span><span class="badge b-res">'+esc(s.sector)+'</span><span class="badge '+(s.status==='Verified'?'b-ok':s.status==='Pending Review'?'b-warn':'b-est')+'">'+s.status+'</span><span class="badge b-res">'+s.audit+'</span>';
+  $('#dwPx').textContent=N(s.price,0)+' ₫';$('#dwPx').className=pc;
+  $('#dwChg').textContent=(c>=0?'▲ ':'▼ ')+N(Math.abs(s.price-s.ref),0)+' ('+PCT(c)+')';$('#dwChg').className=pc;
+  $('#dwVol').textContent='KL '+N(s.volume,0)+' cp · '+N(value(s),1)+' tỷ';
+  $('#dwLim').innerHTML='<span class="ceil">TRẦN '+N(s.ceil,0)+'</span><span class="flat">TC '+N(s.ref,0)+'</span><span class="floor">SÀN '+N(s.floor,0)+'</span><span>MỞ CỬA '+N(s.open,0)+'</span><span>BIÊN ĐỘ ±'+N(LIMIT[s.exchange]*100,0)+'%</span>';
+  $('#dwWatch').textContent=state.watchlist.includes(s.ticker)?'★ Đang theo dõi':'★ Theo dõi';
+  $('#dwCmp').textContent=state.compare.includes(s.ticker)?'⇄ Bỏ khỏi so sánh':'⇄ So sánh';
+}
+function kv(k,v,extra){return '<div class="kv"><span class="k">'+k+(extra?' <span class="badge b-info">'+extra+'</span>':'')+'</span><span class="v">'+v+'</span></div>'}
+function stat(l,v,sub){return '<div class="stat"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<i>'+sub+'</i>':'')+'</div>'}
+function renderDrawerBody(){
+  const s=BY[state.drawer];if(!s)return;
+  const f=fund(s),t=state.dwTab,B=$('#dwBody');
+  const pitBanner=state.pit?'<div class="pit-banner"><b>PIT</b><span>Đang xem phiên bản <b>'+f.label+'</b> công bố '+dfmt(f.published)+' — chỉ dùng dữ liệu đã khả dụng tại ngày '+dfmt(state.pitDate)+'.</span></div>':'';
+  charts.delete('dwPrice');charts.delete('dwBars');charts.delete('dwMargin');
+  if(t==='overview'){
+    B.innerHTML=pitBanner+
+    '<div class="stat-grid">'+
+      stat('VỐN HÓA',N(s.mcap,0),'tỷ đồng')+stat('P/E',N(f.pe,1),'TTM')+stat('P/B',N(f.pb,2),'')+
+      stat('ROE',N(f.roe,1)+'%','VCSH bình quân')+stat('CỔ TỨC',N(f.divYield,2)+'%','tiền mặt')+stat('BETA',N(s.beta,2),'2 năm · tuần')+
+    '</div>'+
+    '<div class="blk"><div class="blk-h"><h4>Diễn biến giá · 120 phiên</h4><span class="hint">NGHÌN ĐỒNG</span></div><canvas id="dwPrice" class="chart" style="height:180px"></canvas></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Luận điểm ngành</h4><span class="hint">'+esc(s.sector.toUpperCase())+'</span></div><p style="font-size:12px;color:var(--muted);line-height:1.65">'+esc(SECT_DESC[s.sector]||'')+'</p></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Chỉ tiêu nhanh</h4><span class="hint">CALCULATED</span></div>'+
+      kv('Doanh thu TTM',N(s.revenue,0)+' tỷ','Calculated')+kv('LNST TTM',N(s.ni,0)+' tỷ','Calculated')+
+      kv('EPS TTM',N(f.eps,0)+' ₫')+kv('BVPS',N(f.bvps,0)+' ₫')+kv('ROA',N(s.roa,2)+'%')+
+      kv('Nợ/VCSH',N(s.de,2)+'x')+kv('Nợ ròng/EBITDA',N(s.netDebtEbitda,2)+'x')+
+      kv('Dòng tiền tự do',N(s.fcf,0)+' tỷ')+kv('KL lưu hành',N(s.shares,0)+' triệu cp')+
+    '</div>'+
+    '<div class="blk"><div class="blk-h"><h4>Piotroski F-Score</h4><span class="hint">'+s.fScore+'/9</span></div>'+
+      ['LNST dương','CFO dương','ROA cải thiện','CFO > LNST','Đòn bẩy giảm','Thanh khoản cải thiện','Không pha loãng','Biên gộp tăng','Vòng quay tài sản tăng']
+      .map((l,i)=>'<div class="kv"><span class="k">'+l+'</span><span class="v" style="color:'+(s.fs[i]?'var(--jade)':'var(--dim)')+'">'+(s.fs[i]?'✓ Đạt':'— Không')+'</span></div>').join('')+
+    '</div>';
+    reg('dwPrice',()=>drawPrice('dwPrice',s));
+  }
+  else if(t==='fin'){
+    const q=s.qs;
+    B.innerHTML=pitBanner+
+    '<div class="blk"><div class="blk-h"><h4>Doanh thu &amp; lợi nhuận theo quý</h4><span class="hint">TỶ ĐỒNG · 8 QUÝ</span></div><canvas id="dwBars" class="chart" style="height:200px"></canvas>'+
+      '<div class="legend"><span><i style="background:#4C8DFF"></i>Doanh thu</span><span><i style="background:#00E29A"></i>LNST</span></div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Biên lợi nhuận ròng</h4><span class="hint">%</span></div><canvas id="dwMargin" class="chart" style="height:150px"></canvas></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Phân rã DuPont</h4><span class="hint">ROE = BIÊN × VÒNG QUAY × ĐÒN BẨY</span></div>'+
+      '<div class="dupont"><div class="d-c"><small>Biên LNST</small><b>'+N(s.netMargin,1)+'%</b></div><span class="d-op">×</span><div class="d-c"><small>Vòng quay tài sản</small><b>'+N(s.turn,2)+'</b></div><span class="d-op">×</span><div class="d-c"><small>Đòn bẩy (TS/VCSH)</small><b>'+N(1+s.de,2)+'</b></div></div>'+
+      '<div class="formula" style="text-align:center;padding-top:9px">= ROE '+N(s.netMargin/100*s.turn*(1+s.de)*100,2)+'% · khớp với ROE công bố '+N(s.roe,2)+'%</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Bảng chỉ tiêu tài chính</h4><span class="hint">PROVENANCE</span></div>'+
+      kv('Doanh thu TTM',N(s.revenue,0)+' tỷ','Reported')+kv('Giá vốn / chi phí',N(s.revenue*(1-(s.grossMargin||s.ebitdaMargin)/100),0)+' tỷ','Calculated')+
+      kv('Biên gộp',s.grossMargin==null?'N/A ngành':N(s.grossMargin,1)+'%')+kv('Biên EBITDA',N(s.ebitdaMargin,1)+'%')+
+      kv('EBITDA TTM',N(s.ebitda,0)+' tỷ','Calculated')+kv('LNST TTM',N(s.ni,0)+' tỷ','Reported')+
+      kv('Tổng tài sản',N(s.assets,0)+' tỷ','Reported')+kv('Vốn chủ sở hữu',N(s.equity,0)+' tỷ','Reported')+
+      kv('CFO TTM',N(s.cfo,0)+' tỷ','Reported')+kv('Capex',N(s.capex,0)+' tỷ','Reported')+kv('FCF',N(s.fcf,0)+' tỷ','Calculated')+
+      '<div class="formula">Flow/Stock: mẫu số dùng bình quân đầu kỳ – cuối kỳ. Riêng ngành tài chính áp dụng định nghĩa chuyên ngành.</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Cấu trúc TTM</h4><span class="hint">'+esc(s.ttmMethod.toUpperCase())+'</span></div>'+
+      '<div class="ts-row"><div class="ts"><small>PHƯƠNG PHÁP</small><b>'+esc(s.ttmMethod)+'</b></div><div class="ts"><small>KỲ CHỐT</small><b>30/09/2026</b></div><div class="ts"><small>MAPPING</small><b>'+s.mapVer+'</b></div></div>'+
+      '<div class="formula" style="padding-top:9px">Input: '+q.slice(4).map(x=>x.q).join(' · ')+' — cùng phạm vi hợp nhất, cùng chuẩn kế toán, đã kiểm tra điều chỉnh hồi tố.</div></div>';
+    reg('dwBars',()=>drawBars('dwBars',q.map(x=>x.q),[{data:q.map(x=>x.rev),color:'#4C8DFF'},{data:q.map(x=>x.profit),color:'#00E29A'}]));
+    reg('dwMargin',()=>drawLine('dwMargin',q.map(x=>x.q),q.map(x=>x.margin),'#FFB020','%'));
+  }
+  else if(t==='val'){
+    const v=state.valuation[s.ticker]||(state.valuation[s.ticker]={tax:20,deT:Math.round(s.de*100)/100,rf:4.2,erp:7.5});
+    const peers=STOCKS.filter(x=>x.sector===s.sector&&x.ticker!==s.ticker);
+    const medPE=peers.length?peers.map(x=>x.pe).sort((a,b)=>a-b)[Math.floor(peers.length/2)]:s.pe;
+    const medBetaU=peers.length?peers.map(x=>x.beta/(1+(1-.2)*x.de)).sort((a,b)=>a-b)[Math.floor(peers.length/2)]:s.beta;
+    const fv1=medPE*f.eps;
+    const g=clamp((1-s.payout/100)*f.roe/100,0,.09);
+    const coe0=v.rf/100+v.beta*v.erp/100;
+    const fairPB=clamp((f.roe/100-g)/Math.max(coe0-g,.01),.2,8);
+    const fv2=fairPB*f.bvps;
+    const fv3=f.divYield>0.05?f.dps*(1+g)/Math.max(coe0-g,.012):fv1*.85;
+    const lo=Math.min(fv1,fv2,fv3),hi=Math.max(fv1,fv2,fv3),mid=(fv1+fv2+fv3)/3;
+    B.innerHTML=pitBanner+
+    '<div class="blk"><div class="blk-h"><h4>Tham số CAPM &amp; đòn bẩy</h4><span class="hint">ĐIỀU CHỈNH TRỰC TIẾP</span></div>'+
+      ['tax|Thuế suất T (%)|0|40|1','deT|D/E mục tiêu (x)|0|4|0.05','rf|Lãi suất phi rủi ro (%)|1|9|0.1','erp|Phần bù rủi ro thị trường (%)|3|12|0.1']
+      .map(d=>{const[k,l,mn,mx,st]=d.split('|');const val=v[k];
+        return '<div class="val-slider"><div class="rail-lbl">'+l+' <span class="val" id="vlab-'+k+'">'+N(val,k==='deT'?2:1)+'</span></div><input type="range" data-val="'+k+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+val+'" style="--pct:'+((val-mn)/(mx-mn)*100)+'%"></div>'}).join('')+
+      '<div id="valOut"></div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Dải giá trị hợp lý</h4><span class="badge b-est">ESTIMATED</span></div>'+
+      '<div class="fv-bar"><div class="fv-range" style="left:'+clamp(lo/(hi*1.25)*100,0,90)+'%;width:'+clamp((hi-lo)/(hi*1.25)*100,4,95)+'%"></div><div class="fv-mark" style="left:'+clamp(s.price/(hi*1.25)*100,0,99)+'%"></div></div>'+
+      '<div class="fv-lbls"><span>0</span><span>Giá hiện tại '+N(s.price,0)+' ₫</span><span>'+N(hi*1.25,0)+' ₫</span></div>'+
+      kv('P/E trung vị ngành × EPS',N(fv1,0)+' ₫')+kv('P/B hợp lý (ROE–g) × BVPS',N(fv2,0)+' ₫')+
+      kv('Chiết khấu cổ tức (Gordon)',N(fv3,0)+' ₫')+kv('Trung bình 3 phương pháp',N(mid,0)+' ₫')+
+      kv('Chênh lệch so với giá',PCT((mid/s.price-1)*100))+
+      '<div class="formula">Ước tính nội bộ, không phải số công bố. Giả định g = '+N(g*100,1)+'% (tỷ lệ giữ lại × ROE), trần 9%. Không dùng làm khuyến nghị đầu tư.</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Định giá tương đối</h4><span class="hint">SO VỚI NGÀNH</span></div>'+
+      kv('P/E mã / trung vị ngành',N(f.pe,1)+'x / '+N(medPE,1)+'x')+kv('P/B mã',N(f.pb,2)+'x')+
+      kv('EV/EBITDA',N(s.evEbitda,1)+'x')+kv('P/S',N(s.ps,2)+'x')+kv('Số doanh nghiệp cùng ngành',peers.length+' mã')+
+    '</div>';
+    const upd=()=>{
+      const T=v.tax/100,deNow=s.de;
+      const bU=s.beta/(1+(1-T)*deNow);
+      const bL=bU*(1+(1-T)*v.deT);
+      const bInd=medBetaU*(1+(1-T)*v.deT);
+      const coe=v.rf+bL*v.erp;
+      const kd=clamp(v.rf+2.2+s.beta*.9,4,16);
+      const wE=1/(1+v.deT),wD=v.deT/(1+v.deT);
+      const wacc=wE*coe+wD*kd*(1-T);
+      $('#valOut').innerHTML='<div class="stat-grid" style="margin-top:12px">'+
+        stat('β UNLEVERED',N(bU,3),'Hamada')+stat('β RELEVERED',N(bL,3),'D/E mục tiêu')+
+        stat('β NGÀNH',N(bInd,3),'trung vị '+peers.length+' mã')+stat('COST OF EQUITY',N(coe,2)+'%','CAPM')+
+        stat('CHI PHÍ NỢ',N(kd,2)+'%','trước thuế')+stat('WACC',N(wacc,2)+'%','trọng số mục tiêu')+'</div>'+
+        '<div class="formula">βU = βL / [1+(1−T)·D/E]; βL\' = βU·[1+(1−T)·D/E mục tiêu]. Debt chỉ gồm nợ chịu lãi (kể cả thuê tài chính), Equity theo giá trị thị trường.</div>';
+    };
+    upd();
+    $$('[data-val]',B).forEach(inp=>{
+      inp.addEventListener('input',()=>{
+        const k=inp.dataset.val;v[k]=parseFloat(inp.value);
+        inp.style.setProperty('--pct',((v[k]-inp.min)/(inp.max-inp.min)*100)+'%');
+        $('#vlab-'+k).textContent=N(v[k],k==='deT'?2:1);upd();
+      });
+    });
+  }
+  else if(t==='own'){
+    B.innerHTML=pitBanner+
+    '<div class="stat-grid">'+stat('SỞ HỮU NHÀ NƯỚC',N(s.stateOwn,1)+'%','')+stat('SỞ HỮU NƯỚC NGOÀI',N(s.foreignOwn,1)+'%','')+stat('ROOM CÒN LẠI',N(Math.max(0,s.room-s.foreignOwn),1)+'%','giới hạn '+N(s.room,0)+'%')+stat('GD NỘI BỘ',s.insiders.length,'12 tháng')+'</div>'+
+    '<div class="blk"><div class="blk-h"><h4>Cơ cấu cổ đông lớn</h4><span class="hint">SNAPSHOT '+dfmt(s.pub.slice(0,10))+'</span></div>'+
+      '<table class="tbl"><thead><tr><th>Cổ đông</th><th>Loại</th><th>Tỷ lệ</th></tr></thead><tbody>'+
+      s.majors.map(m=>'<tr><td>'+esc(m.name)+'</td><td style="color:var(--muted)">'+m.type+'</td><td>'+N(m.pct,2)+'%</td></tr>').join('')+
+      '<tr><td style="color:var(--dim)">Cổ đông khác / free float</td><td style="color:var(--dim)">—</td><td>'+N(Math.max(0,100-s.majors.reduce((a,m)=>a+m.pct,0)),2)+'%</td></tr>'+
+      '</tbody></table></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Giao dịch người nội bộ</h4><span class="hint">ĐĂNG KÝ VS THỰC HIỆN</span></div>'+
+      (s.insiders.length?'<table class="tbl"><thead><tr><th>Người nội bộ</th><th>Loại</th><th>ĐK (cp)</th><th>TH (cp)</th><th>Công bố</th></tr></thead><tbody>'+
+        s.insiders.map(x=>'<tr><td><b style="font-weight:600">'+esc(x.name)+'</b><br><small style="color:var(--dim);font-size:10px">'+esc(x.role)+'</small></td><td><span class="badge '+(x.type==='BUY'?'b-ok':x.type==='SELL'?'b-danger':'b-info')+'">'+x.type+'</span></td><td>'+N(x.reg,0)+'</td><td style="color:'+(x.exe<x.reg?'var(--amber)':'var(--jade)')+'">'+N(x.exe,0)+'</td><td style="color:var(--muted)">'+dfmt(x.pub)+'</td></tr>').join('')+
+        '</tbody></table><div class="formula">Cửa sổ giao dịch được lưu theo khoảng nửa mở [start, end). Khớp lệnh thực hiện thấp hơn đăng ký được đánh dấu để rà soát.</div>'
+        :'<p style="font-size:12px;color:var(--dim)">Không ghi nhận giao dịch người nội bộ trong 12 tháng gần nhất.</p>')+
+    '</div>'+
+    '<div class="blk"><div class="blk-h"><h4>Dòng vốn ngoại</h4><span class="hint">PHIÊN HIỆN TẠI</span></div>'+
+      kv('Mua/bán ròng phiên',(s.forNet>=0?'+':'')+N(s.forNet,1)+' tỷ')+kv('Tỷ lệ nước ngoài',N(s.foreignOwn,2)+'%')+
+      kv('Giới hạn room',N(s.room,0)+'%')+kv('Trạng thái room',s.foreignOwn>=s.room?'<span style="color:var(--coral)">Hết room</span>':'<span style="color:var(--jade)">Còn room</span>')+'</div>';
+  }
+  else if(t==='data'){
+    const chain=[
+      ['1','Tài liệu nguồn',s.docId+' · BCTC '+s.vintages[2].label+' · '+s.audit],
+      ['2','Vị trí trích xuất','Trang 4 · Bảng cân đối kế toán hợp nhất · Thuyết minh mục 7'],
+      ['3','Giá trị thô','"'+N(s.revenue*1e9,0)+'" (VND, dấu ngoặc = âm)'],
+      ['4','Chuẩn hóa',N(s.revenue,2)+' tỷ VND · unit_scale=1e9 · decimal'],
+      ['5','Mapping kế toán',s.mapVer+' · TT200/2014 → chỉ tiêu REVENUE_TTM'],
+      ['6','Tính toán','TTM = YTD Q3/26 + FY25 − YTD Q3/25 · calc_id=CALC-'+s.ticker+'-TTM'],
+      ['7','Chỉ tiêu đầu ra','P/E, P/B, ROE, biên LNST · provenance=Calculated']
+    ];
+    B.innerHTML=pitBanner+
+    '<div class="blk"><div class="blk-h"><h4>Mốc thời gian</h4><span class="hint">TÁCH BIỆT CÔNG BỐ / NẠP / KIỂM CHỨNG</span></div>'+
+      '<div class="ts-row"><div class="ts"><small>CÔNG BỐ</small><b>'+tfmt(s.pub)+'</b></div><div class="ts" style="border-color:var(--blue)"><small>TRÍCH XUẤT</small><b>'+tfmt(s.ext)+'</b></div><div class="ts" style="border-color:'+(s.ver?'var(--jade)':'var(--amber)')+'"><small>KIỂM CHỨNG</small><b>'+(s.ver?tfmt(s.ver):'Chưa phê duyệt')+'</b></div></div>'+
+      '<div class="formula" style="padding-top:9px">Ngày kết thúc kỳ kế toán (30/09/2026) không đồng nhất với ngày công bố. Truy vấn Point-in-Time lọc theo thời điểm công bố, không theo kỳ báo cáo.</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Chuỗi truy vết dữ liệu</h4><span class="hint">LINEAGE</span></div><div class="lineage">'+
+      chain.map(c=>'<div class="lin-node"><span class="lin-dot">'+c[0]+'</span><div class="lin-c"><b>'+c[1]+'</b><small>'+esc(c[2])+'</small></div></div>').join('')+'</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Các phiên bản báo cáo</h4><span class="hint">VINTAGE</span></div>'+
+      '<table class="tbl"><thead><tr><th>Phiên bản</th><th>Công bố</th><th>P/E</th><th>ROE</th><th>Khả dụng</th></tr></thead><tbody>'+
+      s.vintages.map(v=>'<tr><td>'+v.label+'</td><td style="color:var(--muted)">'+dfmt(v.published)+'</td><td>'+N(v.pe,1)+'</td><td>'+N(v.roe,1)+'%</td><td style="color:'+(v.published<=state.pitDate?'var(--jade)':'var(--dim)')+'">'+(v.published<=state.pitDate?'✓':'✕')+'</td></tr>').join('')+
+      '</tbody></table><div class="formula">Cột “Khả dụng” đối chiếu với ngày chốt PIT '+dfmt(state.pitDate)+'.</div></div>'+
+    '<div class="blk"><div class="blk-h"><h4>Cảnh báo nhất quán</h4><span class="hint">'+s.alerts.length+' MỤC</span></div>'+
+      (s.alerts.length?s.alerts.map(a=>'<div class="note" style="border-left:2px solid '+(a.severity==='Cao'?'var(--coral)':'var(--amber)')+'"><div class="note-h"><b style="font-size:11.5px">'+esc(a.title)+'</b><span class="badge '+(a.severity==='Cao'?'b-danger':'b-warn')+'">'+a.severity+'</span></div><p>'+esc(a.detail)+'</p><div style="margin-top:8px"><button class="btn btn-sm '+(state.resolved.has(a.id)?'':'btn-cyan')+'" data-alert="'+a.id+'">'+(state.resolved.has(a.id)?'Mở lại':'Đánh dấu đã xử lý')+'</button></div></div>').join('')
+        :'<p style="font-size:12px;color:var(--jade)">Không có chênh lệch bất thường giữa các tài liệu đối chiếu.</p>')+'</div>'+
+    '<div class="blk"><div class="blk-h"><h4>Nhật ký kiểm toán</h4><span class="hint">APPEND-ONLY</span></div>'+
+      [['INGEST','system/etl',s.ext,'Nạp BCTC từ nguồn công bố'],['MAP','mapping-svc',s.ext,'Áp dụng mapping '+s.mapVer],
+       ['CALC','calc-engine',s.ext,'Tính TTM và bộ tỷ số Flow/Stock'],['VERIFY',s.ver?'analyst.hn':'—',s.ver||s.ext,s.ver?'Phê duyệt Verified (maker–checker)':'Đang chờ phê duyệt']]
+      .map(l=>'<div class="kv"><span class="k"><b class="num" style="color:var(--amber);font-size:10px">'+l[0]+'</b> '+l[1]+'</span><span class="v" style="font-size:10.5px;color:var(--muted)">'+tfmt(l[2])+'</span></div>').join('')+
+      '<div class="formula">Lịch sử nghiệp vụ không bị xóa hoặc ghi đè; mọi thay đổi đều tạo bản ghi mới kèm người thực hiện và lý do.</div></div>';
+  }
+  else if(t==='notes'){
+    const list=(state.notes[s.ticker]||[]).slice().sort((a,b)=>b.updated-a.updated);
+    B.innerHTML='<div class="blk"><div class="blk-h"><h4>Ghi chú phân tích · '+s.ticker+'</h4><span class="hint">LƯU CỤC BỘ</span></div>'+
+      '<textarea id="noteInput" rows="3" placeholder="Luận điểm đầu tư, rủi ro cần theo dõi,催化 dự kiến…"></textarea>'+
+      '<div style="display:flex;gap:8px;margin-top:9px"><button class="btn btn-sm btn-amber" id="noteAdd">Thêm ghi chú</button><span style="font-size:11px;color:var(--dim);align-self:center">Ctrl + Enter để lưu nhanh</span></div></div>'+
+      '<div id="noteList">'+(list.length?list.map(n=>noteHTML(s.ticker,n)).join(''):'<p style="font-size:12px;color:var(--dim)">Chưa có ghi chú nào cho mã này.</p>')+'</div>';
+    const add=()=>{
+      const v=$('#noteInput').value.trim();if(!v){toast('Chưa có nội dung','Hãy nhập luận điểm trước khi lưu.','warn');return}
+      const n={id:'n'+Date.now(),text:v,created:Date.now(),updated:Date.now()};
+      state.notes[s.ticker]=(state.notes[s.ticker]||[]).concat([n]);LS.set('notes',state.notes);
+      Audio2.ok();renderDrawerBody();renderNoteFeed();renderWatchlist();
+      toast('Đã lưu ghi chú',s.ticker+' · '+v.slice(0,42)+(v.length>42?'…':''));
+    };
+    $('#noteAdd').onclick=add;
+    $('#noteInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()});
+  }
+  $$('[data-alert]',B).forEach(b=>b.onclick=()=>toggleAlert(b.dataset.alert));
+}
+function noteHTML(tk,n){
+  return '<div class="note" data-note="'+n.id+'"><div class="note-h"><small>'+tfmt(new Date(n.updated).toISOString())+'</small><span style="display:flex;gap:5px"><button class="btn btn-sm btn-icon" data-nedit="'+n.id+'" title="Sửa">✎</button><button class="btn btn-sm btn-icon btn-danger" data-ndel="'+n.id+'" title="Xóa">✕</button></span></div><p>'+esc(n.text)+'</p></div>';
+}
+function toggleAlert(id){
+  const was=state.resolved.has(id);
+  if(was)state.resolved.delete(id);else state.resolved.add(id);
+  LS.set('resolved',Array.from(state.resolved));
+  renderAlerts();renderDQ();if(state.drawer&&state.dwTab==='data')renderDrawerBody();
+  const a=allAlerts().find(x=>x.id===id);
+  toast(was?'Đã mở lại cảnh báo':'Đã đóng cảnh báo',(a?a.ticker+' · '+a.title:''),{type:was?'warn':'ok',undo:()=>{
+    if(was)state.resolved.add(id);else state.resolved.delete(id);
+    LS.set('resolved',Array.from(state.resolved));renderAlerts();renderDQ();if(state.drawer&&state.dwTab==='data')renderDrawerBody();
+  }});
+}
+
+/* ---------- watchlist ops ---------- */
+function addWatch(tk,silent){
+  if(state.watchlist.includes(tk)){if(!silent)toast('Đã có trong danh mục',tk+' đang được theo dõi.','warn');return}
+  state.watchlist.push(tk);LS.set('watchlist',state.watchlist);
+  renderWatchlist();renderBoard();if(state.drawer===tk)renderDrawerHead();
+  if(!silent){Audio2.ok();toast('Đã thêm vào watchlist',tk,{undo:()=>{state.watchlist=state.watchlist.filter(x=>x!==tk);LS.set('watchlist',state.watchlist);renderWatchlist();renderBoard();if(state.drawer===tk)renderDrawerHead()},undoMsg:tk+' đã được gỡ khỏi danh mục.'})}
+}
+function delWatch(tk){
+  const i=state.watchlist.indexOf(tk);if(i<0)return;
+  state.watchlist.splice(i,1);LS.set('watchlist',state.watchlist);
+  renderWatchlist();renderBoard();if(state.drawer===tk)renderDrawerHead();
+  Audio2.del();
+  toast('Đã xóa khỏi watchlist',tk,{type:'danger',undo:()=>{state.watchlist.splice(i,0,tk);LS.set('watchlist',state.watchlist);renderWatchlist();renderBoard();if(state.drawer===tk)renderDrawerHead()},undoMsg:tk+' đã trở lại vị trí cũ.'});
+}
+function addCompare(tk){
+  if(state.compare.includes(tk)){toast('Đã có trong so sánh',tk,'warn');return}
+  if(state.compare.length>=4){toast('Đã đủ 4 vị trí','Bỏ một mã trước khi thêm mã mới.','warn');return}
+  state.compare.push(tk);renderCompare();if(state.drawer===tk)renderDrawerHead();Audio2.ok();
+  toast('Đã thêm vào so sánh',tk+' · '+state.compare.length+'/4');
+}
+
+/* ---------- export ---------- */
+function download(name,content,mime){
+  const blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},400);
+}
+function exportCSV(list,label){
+  const rows=list||filtered();
+  if(!rows.length){toast('Không có dữ liệu','Bộ lọc hiện tại không trả về mã nào.','warn');return}
+  const head=['Ma','Ten doanh nghiep','Nganh','San','Ro','Gia VND','Thay doi %','KL cp','GTGD ty','Von hoa ty','PE','PB','ROE %','Co tuc %','Beta','F-Score','Trang thai','Phien ban','Cong bo'];
+  const body=rows.map(s=>{const f=fund(s);return [s.ticker,s.name,s.sector,s.exchange,s.basket,s.price,chgPct(s).toFixed(2),s.volume,value(s).toFixed(1),s.mcap.toFixed(0),
+    f.pe==null?'':f.pe.toFixed(2),f.pb==null?'':f.pb.toFixed(2),f.roe==null?'':f.roe.toFixed(2),f.divYield==null?'':f.divYield.toFixed(2),s.beta.toFixed(2),s.fScore,s.status,f.label,f.published||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')});
+  download('vn100-'+(label||'bo-loc')+'-'+dstr(new Date())+'.csv','\uFEFF'+head.join(',')+'\n'+body.join('\n'),'text/csv;charset=utf-8');
+  Audio2.ok();toast('Đã xuất CSV',rows.length+' mã · đầy đủ chỉ tiêu và nhãn provenance.');
+}
+
+/* ---------- search & palette ---------- */
+function searchStocks(q,limit){
+  const n=norm(q.trim());if(!n)return [];
+  const toks=n.split(/\s+/);
+  return STOCKS.map(s=>{
+    const tk=norm(s.ticker),nm=norm(s.name),sc=norm(s.sector);
+    let score=0;
+    toks.forEach(t=>{if(tk===t)score+=100;else if(tk.startsWith(t))score+=60;else if(nm.startsWith(t))score+=34;else if(nm.includes(t))score+=20;else if(sc.includes(t))score+=12;else if(tk.includes(t))score+=8});
+    return {s,score}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.s.mcap-a.s.mcap).slice(0,limit||8).map(x=>x.s);
+}
+let suggIdx=-1,suggList=[];
+function renderSugg(){
+  const q=$('#globalSearch').value;
+  if(!q.trim()){closeSugg();return}
+  suggList=searchStocks(q,8);suggIdx=-1;
+  const el=$('#sugg');
+  el.innerHTML=suggList.length?suggList.map((s,i)=>'<button class="sugg-item" data-si="'+i+'" data-open="'+s.ticker+'"><span class="sugg-tk">'+s.ticker+'</span><span class="sugg-nm">'+esc(s.name)+'</span><span class="sugg-px '+priceClass(s)+'">'+N(s.price/1000,2)+' · '+PCT(chgPct(s),1)+'</span></button>').join('')
+    :'<div class="sugg-empty">Không tìm thấy mã phù hợp với “'+esc(q)+'”</div>';
+  el.classList.add('on');
+}
+function closeSugg(){$('#sugg').classList.remove('on');suggIdx=-1}
+function moveSugg(d){
+  if(!suggList.length)return;
+  suggIdx=(suggIdx+d+suggList.length)%suggList.length;
+  $$('.sugg-item').forEach((el,i)=>el.classList.toggle('act',i===suggIdx));
+  const a=$('.sugg-item.act');if(a)a.scrollIntoView({block:'nearest'});
+}
+const COMMANDS=[
+ {id:'c-reset',t:'Đặt lại toàn bộ bộ lọc',s:'Trả các ngưỡng về mặc định',run:resetFilters},
+ {id:'c-csv',t:'Xuất CSV kết quả đang lọc',s:'Tải xuống bảng hiện tại',run:()=>exportCSV()},
+ {id:'c-live',t:'Bật / tạm dừng luồng giá',s:'Toggle mô phỏng thời gian thực',run:()=>toggleLive()},
+ {id:'c-sound',t:'Bật / tắt âm thanh',s:'Âm phản hồi tương tác',run:()=>toggleSound()},
+ {id:'c-pit',t:'Bật / tắt chế độ Point-in-Time',s:'Xem dữ liệu theo ngày chốt lịch sử',run:()=>{state.pit=!state.pit;syncControls();renderBoard();toast('Chế độ PIT',state.pit?'Đang lọc theo ngày công bố '+dfmt(state.pitDate):'Đã trở về dữ liệu mới nhất.')}},
+ {id:'c-verified',t:'Chỉ hiển thị mã đã kiểm chứng',s:'Lọc theo nhãn Verified',run:()=>{state.verifiedOnly=!state.verifiedOnly;syncControls();renderBoard()}},
+ {id:'c-map',t:'Chuyển bản đồ nhiệt theo mã',s:'100 ô theo vốn hóa',run:()=>{state.mapMode=state.mapMode==='sector'?'ticker':'sector';syncControls();renderHeat();location.hash='#ban-do'}},
+ {id:'c-random',t:'Khám phá ngẫu nhiên một mã',s:'Mở hồ sơ phân tích bất kỳ',run:()=>openDrawer(TICKERS[Math.floor(Math.random()*100)])},
+ {id:'c-top',t:'Top cổ tức cao nhất',s:'ROE ≥ 12% và cổ tức ≥ 5%',run:()=>{applyFilters(Object.assign({},DEF,{minDiv:5,minROE:12,sort:{key:'divYield',dir:-1}}));location.hash='#bang-gia'}},
+ {id:'c-value',t:'Nhóm giá trị · P/E thấp',s:'P/E ≤ 12, ROE ≥ 12',run:()=>{applyFilters(Object.assign({},DEF,{maxPE:12,minROE:12,sort:{key:'pe',dir:1}}));location.hash='#bang-gia'}},
+ {id:'c-dq',t:'Mở bảng chất lượng dữ liệu',s:'Cảnh báo nhất quán & lineage',run:()=>{location.hash='#du-lieu'}}
+];
+let palIdx=0,palItems=[];
+function renderPal(){
+  const q=$('#palInput').value.trim();
+  const cmds=COMMANDS.filter(c=>!q||norm(c.t+' '+c.s).includes(norm(q)));
+  const stks=q?searchStocks(q,7):(state.watchlist.map(t=>BY[t]).filter(Boolean).concat(STOCKS.slice().sort((a,b)=>b.mcap-a.mcap).slice(0,5)));
+  palItems=[];
+  let h='';
+  if(stks.length){h+='<div class="pal-sec">'+(q?'KẾT QUẢ':'WATCHLIST & VỐN HÓA LỚN')+'</div>';
+    stks.forEach(s=>{palItems.push({type:'stk',s});const i=palItems.length-1;
+      h+='<button class="pal-item" data-pi="'+i+'"><span class="pal-ic">'+s.ticker.slice(0,3)+'</span><span class="pal-tx"><b>'+s.ticker+' · '+esc(s.name)+'</b><small>'+esc(s.sector)+' · P/E '+N(s.pe,1)+' · ROE '+N(s.roe,1)+'%</small></span><span class="num '+priceClass(s)+'" style="font-size:12px">'+PCT(chgPct(s),1)+'</span></button>'})}
+  if(cmds.length){h+='<div class="pal-sec">LỆNH</div>';
+    cmds.forEach(c=>{palItems.push({type:'cmd',c});const i=palItems.length-1;
+      h+='<button class="pal-item" data-pi="'+i+'"><span class="pal-ic">⌘</span><span class="pal-tx"><b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></span></button>'})}
+  if(!palItems.length)h='<div class="sugg-empty">Không có kết quả cho “'+esc(q)+'”</div>';
+  $('#palList').innerHTML=h;palIdx=0;hiPal();
+}
+function hiPal(){$$('.pal-item').forEach((el,i)=>el.classList.toggle('act',i===palIdx));const a=$('.pal-item.act');if(a)a.scrollIntoView({block:'nearest'})}
+function openPal(){$('#palette').classList.add('on');document.body.classList.add('locked');$('#palInput').value='';renderPal();setTimeout(()=>$('#palInput').focus(),40)}
+function closePal(){$('#palette').classList.remove('on');if(!state.drawer)document.body.classList.remove('locked')}
+function runPal(i){
+  const it=palItems[i];if(!it)return;closePal();
+  if(it.type==='stk')openDrawer(it.s.ticker);else it.c.run();
+}
+
+/* ---------- controls sync ---------- */
+function setRange(id,v){const el=$('#'+id);el.value=v;el.style.setProperty('--pct',((v-el.min)/(el.max-el.min)*100)+'%')}
+function syncControls(){
+  $('#railSearch').value=state.query;$('#tableSearch').value=state.query;
+  if($('#globalSearch').value!==state.query&&document.activeElement!==$('#globalSearch'))$('#globalSearch').value=state.query;
+  $$('#basketChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.b===state.basket));
+  $('#exSel').value=state.exchange;$('#sectSel').value=state.sector;$('#statSel').value=state.status;
+  setRange('peR',state.maxPE);$('#peVal').textContent=state.maxPE>=60?'∞':state.maxPE;
+  setRange('pbR',state.maxPB);$('#pbVal').textContent=state.maxPB>=12?'∞':N(state.maxPB,1);
+  setRange('roeR',state.minROE);$('#roeVal').textContent=state.minROE+'%';
+  setRange('divR',state.minDiv);$('#divVal').textContent=N(state.minDiv,1)+'%';
+  setRange('betaR',state.maxBeta);$('#betaVal').textContent=state.maxBeta>=2.5?'∞':N(state.maxBeta,2);
+  setRange('capR',state.minCapIdx);$('#capRVal').textContent=state.minCapIdx?big(capFromIdx(state.minCapIdx)):'0 tỷ';
+  $('#tgVerified').classList.toggle('on',state.verifiedOnly);
+  $('#tgAlerts').classList.toggle('on',state.hideAlerts);
+  $('#tgPIT').classList.toggle('on',state.pit);
+  $('#pitWrap').style.display=state.pit?'block':'none';
+  $('#pitDate').value=state.pitDate;
+  $('#densSel').value=state.density;
+  $$('#colToggles input').forEach(i=>i.checked=!!state.columns[i.dataset.col]);
+  $$('[data-map]').forEach(c=>c.classList.toggle('on',c.dataset.map===state.mapMode));
+  $('#sectMetric').value=state.sectMetric;
+  $('#soundBtn').classList.toggle('on',state.sound);$('#soundBtn').classList.toggle('off',!state.sound);
+  $('#soundBtn').title=state.sound?'Âm thanh: Bật (nhấp để tắt)':'Âm thanh: Tắt (nhấp để bật)';
+  $('#liveBtn').classList.toggle('on',state.live);$('#liveBtn').classList.toggle('off',!state.live);
+  $('#liveBtn').title=state.live?'Luồng giá: Đang chạy':'Luồng giá: Tạm dừng';
+}
+function toggleLive(){state.live=!state.live;syncControls();toast(state.live?'Đã tiếp tục luồng giá':'Đã tạm dừng luồng giá',state.live?'Giá cập nhật mỗi 1,6 giây.':'Bảng giá giữ nguyên để bạn phân tích.')}
+function toggleSound(){state.sound=!state.sound;LS.set('sound',state.sound);syncControls();if(state.sound){Audio2.init();Audio2.ok()}toast(state.sound?'Âm thanh đã bật':'Âm thanh đã tắt',state.sound?'Phản hồi âm thanh gắn với biến động giá hiển thị.':'Toàn bộ âm thanh đã được tắt.')}
+
+/* ---------- live engine ---------- */
+let liveTimer=null;
+function step(){
+  if(!state.live||document.hidden)return;
+  const changed=[];
+  const n=10+Math.floor(Math.random()*8);
+  for(let i=0;i<n;i++){
+    const s=STOCKS[Math.floor(Math.random()*STOCKS.length)];
+    const drift=(Math.random()-.497)*.0075;
+    let np=roundTick(clamp(s.price*(1+drift),s.floor,s.ceil),s.exchange);
+    if(np===s.price)continue;
+    const up=np>s.price;
+    s.price=np;s.volume+=Math.round(s.shares*1000*(.00004+Math.random()*.00028));
+    s.forNet+=(Math.random()-.5)*s.mcap*.0004;
+    s.mcap=s.price*s.shares/1000;s.pe=s.price/s.eps;s.pb=s.price/s.bvps;s.divYield=s.dps/s.price*100;
+    s.evEbitda=(s.mcap+s.netDebt)/s.ebitda;s.ps=s.price/(s.revenue*1000/s.shares);
+    s.hist[s.hist.length-1]=s.price;
+    s.vintages[2].pe=s.pe;s.vintages[2].pb=s.pb;s.vintages[2].price=s.price;s.vintages[2].divYield=s.divYield;
+    changed.push(s);patchRow(s);patchStrip(s);
+    if(state.drawer===s.ticker){renderDrawerHead();if(state.dwTab==='overview')drawPrice('dwPrice',s)}
+    if(Math.random()<.22)tickSound(up);
+  }
+  if(!changed.length)return;
+  renderMarket();drawIdx();
+  if(state.mapMode==='ticker')renderHeat();
+  if($('#ban-do').getBoundingClientRect().top<window.innerHeight&&$('#ban-do').getBoundingClientRect().bottom>0){renderSectBars();renderCapBars();drawScatter()}
+  if($('#so-sanh').getBoundingClientRect().top<window.innerHeight&&$('#so-sanh').getBoundingClientRect().bottom>0)renderCompare();
+  if($('#watchlist').getBoundingClientRect().top<window.innerHeight&&$('#watchlist').getBoundingClientRect().bottom>0)renderWatchlist();
+}
+function startLive(){if(liveTimer)clearInterval(liveTimer);liveTimer=setInterval(step,1600)}
+
+/* ---------- events ---------- */
+function bind(){
+  document.addEventListener('click',e=>{
+    const open=e.target.closest('[data-open]');
+    if(open&&!e.target.closest('[data-cb]')&&!e.target.closest('[data-star]')){openDrawer(open.dataset.open);closeSugg();return}
+    const star=e.target.closest('[data-star]');
+    if(star){e.stopPropagation();const t=star.dataset.star;state.watchlist.includes(t)?delWatch(t):addWatch(t);return}
+    const sect=e.target.closest('[data-sect]');
+    if(sect){state.sector=sect.dataset.sect;syncControls();renderBoard();location.hash='#bang-gia';toast('Đã lọc theo ngành',sect.dataset.sect);return}
+    const sortb=e.target.closest('[data-sort]');
+    if(sortb){const k=sortb.dataset.sort;if(state.sort.key===k)state.sort.dir*=-1;else{state.sort.key=k;state.sort.dir=k==='ticker'||k==='pe'||k==='pb'||k==='beta'?1:-1}renderBoard();return}
+    const cb=e.target.closest('[data-cb]');
+    if(cb){e.stopPropagation();const t=cb.dataset.cb;cb.checked?state.selected.add(t):state.selected.delete(t);
+      const tr=rowMap[t];if(tr)tr.classList.toggle('sel',cb.checked);updateBulk();
+      const rows=filtered(),n=rows.filter(s=>state.selected.has(s.ticker)).length,all=$('#cbAll');
+      if(all){all.checked=n===rows.length&&n>0;all.indeterminate=n>0&&n<rows.length}return}
+    if(e.target.id==='cbAll'){const rows=filtered();const on=e.target.checked;rows.forEach(s=>on?state.selected.add(s.ticker):state.selected.delete(s.ticker));renderBoard();return}
+    const tr=e.target.closest('#boardBody tr');
+    if(tr&&tr.dataset.tk){openDrawer(tr.dataset.tk);return}
+    const svl=e.target.closest('[data-svload]');
+    if(svl){const v=state.savedViews.find(x=>x.id===svl.dataset.svload);if(v){applyFilters(Object.assign({},DEF,v.f));toast('Đã áp dụng bộ lọc',v.name)}return}
+    const svu=e.target.closest('[data-svupd]');
+    if(svu){const v=state.savedViews.find(x=>x.id===svu.dataset.svupd);if(v){const old=JSON.parse(JSON.stringify(v.f));v.f=currentFilters();LS.set('views',state.savedViews);renderSavedViews();
+      toast('Đã cập nhật bộ lọc',v.name,{undo:()=>{v.f=old;LS.set('views',state.savedViews);renderSavedViews()}})}return}
+    const svd=e.target.closest('[data-svdel]');
+    if(svd){const i=state.savedViews.findIndex(x=>x.id===svd.dataset.svdel);if(i>=0){const v=state.savedViews[i];state.savedViews.splice(i,1);LS.set('views',state.savedViews);renderSavedViews();Audio2.del();
+      toast('Đã xóa bộ lọc',v.name,{type:'danger',undo:()=>{state.savedViews.splice(i,0,v);LS.set('views',state.savedViews);renderSavedViews()}})}return}
+    const wld=e.target.closest('[data-wldel]');
+    if(wld){delWatch(wld.dataset.wldel);return}
+    const cd=e.target.closest('[data-cmpdel]');
+    if(cd){const t=cd.dataset.cmpdel;const i=state.compare.indexOf(t);state.compare=state.compare.filter(x=>x!==t);renderCompare();if(state.drawer===t)renderDrawerHead();
+      toast('Đã bỏ khỏi so sánh',t,{undo:()=>{state.compare.splice(i,0,t);renderCompare();if(state.drawer===t)renderDrawerHead()}});return}
+    const al=e.target.closest('[data-alert]');
+    if(al){toggleAlert(al.dataset.alert);return}
+    const ne=e.target.closest('[data-nedit]');
+    if(ne){const tk=state.drawer;const n=(state.notes[tk]||[]).find(x=>x.id===ne.dataset.nedit);if(!n)return;
+      const box=ne.closest('.note');const old=n.text;
+      box.innerHTML='<textarea rows="3">'+esc(n.text)+'</textarea><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-amber" data-nsave="'+n.id+'">Lưu</button><button class="btn btn-sm" data-ncancel="1">Hủy</button></div>';
+      $('textarea',box).focus();return}
+    const ns=e.target.closest('[data-nsave]');
+    if(ns){const tk=state.drawer;const n=(state.notes[tk]||[]).find(x=>x.id===ns.dataset.nsave);const box=ns.closest('.note');
+      const v=$('textarea',box).value.trim();if(!v){toast('Nội dung trống','Ghi chú cần có nội dung.','warn');return}
+      const old=n.text;n.text=v;n.updated=Date.now();LS.set('notes',state.notes);renderDrawerBody();renderNoteFeed();
+      toast('Đã cập nhật ghi chú',tk,{undo:()=>{n.text=old;LS.set('notes',state.notes);renderDrawerBody();renderNoteFeed()}});return}
+    if(e.target.closest('[data-ncancel]')){renderDrawerBody();return}
+    const nd=e.target.closest('[data-ndel]');
+    if(nd){const tk=state.drawer;const arr=state.notes[tk]||[];const i=arr.findIndex(x=>x.id===nd.dataset.ndel);if(i<0)return;
+      const n=arr[i];arr.splice(i,1);if(!arr.length)delete state.notes[tk];LS.set('notes',state.notes);
+      renderDrawerBody();renderNoteFeed();renderWatchlist();Audio2.del();
+      toast('Đã xóa ghi chú',tk,{type:'danger',undo:()=>{state.notes[tk]=(state.notes[tk]||[]).concat([n]);LS.set('notes',state.notes);renderDrawerBody();renderNoteFeed();renderWatchlist()}});return}
+    const pi=e.target.closest('[data-pi]');
+    if(pi){runPal(parseInt(pi.dataset.pi,10));return}
+    if(!e.target.closest('.search-wrap'))closeSugg();
+    if(e.target.id==='palette')closePal();
+    if(e.target.closest('#menuSheet a'))$('#menuSheet').classList.remove('on');
+    if(!e.target.closest('#menuBtn')&&!e.target.closest('#menuSheet'))$('#menuSheet').classList.remove('on');
+  });
+
+  const onQuery=v=>{state.query=v;$('#railSearch').value=v;$('#tableSearch').value=v;if($('#globalSearch').value!==v)$('#globalSearch').value=v;renderBoard()};
+  $('#globalSearch').addEventListener('input',e=>{onQuery(e.target.value);renderSugg()});
+  $('#globalSearch').addEventListener('focus',()=>{if($('#globalSearch').value.trim())renderSugg()});
+  $('#globalSearch').addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();moveSugg(1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();moveSugg(-1)}
+    else if(e.key==='Enter'){e.preventDefault();if(suggIdx>=0&&suggList[suggIdx]){openDrawer(suggList[suggIdx].ticker);closeSugg()}else if(suggList.length){openDrawer(suggList[0].ticker);closeSugg()}}
+    else if(e.key==='Escape'){closeSugg();e.target.blur()}
+  });
+  $('#railSearch').addEventListener('input',e=>onQuery(e.target.value));
+  $('#tableSearch').addEventListener('input',e=>onQuery(e.target.value));
+  $('#basketChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;state.basket=c.dataset.b;syncControls();renderBoard()});
+  $('#exSel').onchange=e=>{state.exchange=e.target.value;renderBoard()};
+  $('#sectSel').onchange=e=>{state.sector=e.target.value;renderBoard()};
+  $('#statSel').onchange=e=>{state.status=e.target.value;renderBoard()};
+  [['peR','maxPE'],['pbR','maxPB'],['roeR','minROE'],['divR','minDiv'],['betaR','maxBeta'],['capR','minCapIdx']].forEach(p=>{
+    $('#'+p[0]).addEventListener('input',e=>{state[p[1]]=parseFloat(e.target.value);syncControls();renderBoard()});
+  });
+  $('#tgVerified').onclick=()=>{state.verifiedOnly=!state.verifiedOnly;syncControls();renderBoard()};
+  $('#tgAlerts').onclick=()=>{state.hideAlerts=!state.hideAlerts;syncControls();renderBoard()};
+  $('#tgPIT').onclick=()=>{state.pit=!state.pit;syncControls();renderBoard();if(state.drawer)renderDrawerBody();
+    toast(state.pit?'Đã bật Point-in-Time':'Đã tắt Point-in-Time',state.pit?'Chỉ dùng phiên bản công bố trước '+dfmt(state.pitDate)+'.':'Hiển thị phiên bản dữ liệu mới nhất.')};
+  $('#pitDate').onchange=e=>{state.pitDate=e.target.value;renderBoard();if(state.drawer)renderDrawerBody();toast('Ngày chốt PIT',dfmt(state.pitDate))};
+  $('#densSel').onchange=e=>{state.density=e.target.value;renderBoard()};
+  $('#resetBtn').onclick=resetFilters;
+  $('#randBtn').onclick=()=>{
+    const sect=SECTORS[Math.floor(Math.random()*SECTORS.length)];
+    applyFilters(Object.assign({},DEF,{sector:sect,minROE:Math.round(Math.random()*16),maxPE:12+Math.round(Math.random()*30),sort:{key:['roe','divYield','mcap','chg'][Math.floor(Math.random()*4)],dir:-1}}));
+    toast('Bộ lọc ngẫu nhiên','Ngành '+sect+' · khám phá tập mã mới.');
+  };
+  $('#csvBtn').onclick=()=>exportCSV();
+  $('#svSave').onclick=()=>{
+    const name=$('#svName').value.trim();
+    if(!name){toast('Chưa đặt tên','Nhập tên cho bộ lọc trước khi lưu.','warn');return}
+    const v={id:'v'+Date.now(),name:name,f:currentFilters()};
+    state.savedViews.push(v);LS.set('views',state.savedViews);$('#svName').value='';renderSavedViews();Audio2.ok();
+    toast('Đã lưu bộ lọc',name,{undo:()=>{state.savedViews=state.savedViews.filter(x=>x.id!==v.id);LS.set('views',state.savedViews);renderSavedViews()}});
+  };
+  $('#svName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#svSave').click()});
+  $('#selAllBtn').onclick=()=>{const rows=filtered();const all=rows.every(s=>state.selected.has(s.ticker));rows.forEach(s=>all?state.selected.delete(s.ticker):state.selected.add(s.ticker));renderBoard()};
+  $('#bulkClear').onclick=()=>{state.selected.clear();renderBoard()};
+  $('#bulkWatch').onclick=()=>{const list=Array.from(state.selected);const before=state.watchlist.slice();list.forEach(t=>addWatch(t,true));
+    Audio2.ok();renderWatchlist();toast('Đã thêm '+list.length+' mã','Watchlist hiện có '+state.watchlist.length+' mã.',{undo:()=>{state.watchlist=before;LS.set('watchlist',before);renderWatchlist();renderBoard()}})};
+  $('#bulkCmp').onclick=()=>{const list=Array.from(state.selected).slice(0,4);const before=state.compare.slice();state.compare=list;renderCompare();
+    toast('Đã đưa vào so sánh',list.join(' · '),{undo:()=>{state.compare=before;renderCompare()}});location.hash='#so-sanh'};
+  $('#bulkCsv').onclick=()=>exportCSV(Array.from(state.selected).map(t=>BY[t]).filter(Boolean),'lua-chon');
+  $$('[data-map]').forEach(c=>c.onclick=()=>{state.mapMode=c.dataset.map;syncControls();renderHeat();Audio2.click()});
+  $('#sectMetric').onchange=e=>{state.sectMetric=e.target.value;renderSectBars()};
+  $('#wlAdd').onchange=e=>{if(e.target.value){addWatch(e.target.value);e.target.value=''}};
+  $('#wlClear').onclick=()=>{if(!state.watchlist.length)return;const before=state.watchlist.slice();state.watchlist=[];LS.set('watchlist',[]);renderWatchlist();renderBoard();Audio2.del();
+    toast('Đã xóa toàn bộ watchlist',before.length+' mã',{type:'danger',undo:()=>{state.watchlist=before;LS.set('watchlist',before);renderWatchlist();renderBoard()}})};
+  $('#cmpSlots').addEventListener('change',e=>{const sel=e.target.closest('[data-cmpadd]');if(sel&&sel.value){addCompare(sel.value)}});
+  $('#soundBtn').onclick=toggleSound;
+  $('#liveBtn').onclick=toggleLive;
+  $('#menuBtn').onclick=()=>$('#menuSheet').classList.toggle('on');
+  $('#dwClose').onclick=closeDrawer;
+  $('#scrim').onclick=closeDrawer;
+  $('#dwTabs').addEventListener('click',e=>{const b=e.target.closest('.dw-tab');if(!b)return;
+    state.dwTab=b.dataset.t;$$('.dw-tab').forEach(x=>x.classList.toggle('on',x===b));renderDrawerBody();$('#dwBody').scrollTop=0;Audio2.click()});
+  $('#dwWatch').onclick=()=>{const t=state.drawer;state.watchlist.includes(t)?delWatch(t):addWatch(t)};
+  $('#dwCmp').onclick=()=>{const t=state.drawer;if(state.compare.includes(t)){state.compare=state.compare.filter(x=>x!==t);renderCompare();renderDrawerHead();toast('Đã bỏ khỏi so sánh',t)}else addCompare(t)};
+  $('#dwJson').onclick=()=>{const s=BY[state.drawer];if(!s)return;
+    const out={ticker:s.ticker,name:s.name,sector:s.sector,exchange:s.exchange,basket:s.basket,as_of:new Date().toISOString(),
+      market:{price:s.price,ref:s.ref,ceil:s.ceil,floor:s.floor,volume:s.volume,value_ty:value(s),market_cap_ty:s.mcap},
+      fundamentals_ttm:{revenue_ty:s.revenue,net_income_ty:s.ni,eps:s.eps,bvps:s.bvps,roe_pct:s.roe,roa_pct:s.roa,pe:s.pe,pb:s.pb,ev_ebitda:s.evEbitda,de:s.de,dividend_yield_pct:s.divYield,beta:s.beta,f_score:s.fScore},
+      provenance:{status:s.status,audit:s.audit,publication:s.pub,extraction:s.ext,verification:s.ver,ttm_method:s.ttmMethod,mapping_version:s.mapVer,source_document_id:s.docId,pit_mode:state.pit,pit_date:state.pitDate,vintages:s.vintages},
+      ownership:{state_pct:s.stateOwn,foreign_pct:s.foreignOwn,room_limit_pct:s.room,majors:s.majors},
+      insider_transactions:s.insiders,alerts:s.alerts,notes:state.notes[s.ticker]||[],
+      disclaimer:'Du lieu mo phong — khong phai du lieu thi truong thuc te.'};
+    download(s.ticker+'-ho-so-'+dstr(new Date())+'.json',JSON.stringify(out,null,2),'application/json');
+    toast('Đã xuất hồ sơ',s.ticker+' · JSON đầy đủ kèm lineage và provenance.')};
+  $('#dwCopy').onclick=()=>{const s=BY[state.drawer];if(!s)return;
+    const txt=s.ticker+' — '+s.name+'\nGiá: '+N(s.price,0)+' ₫ ('+PCT(chgPct(s))+')\nVốn hóa: '+N(s.mcap,0)+' tỷ · P/E '+N(s.pe,1)+' · P/B '+N(s.pb,2)+'\nROE '+N(s.roe,1)+'% · Cổ tức '+N(s.divYield,2)+'% · Beta '+N(s.beta,2)+' · F-Score '+s.fScore+'/9\nTrạng thái dữ liệu: '+s.status+' ('+s.audit+')\n[Nguồn: VN100 Intelligence — dữ liệu mô phỏng]';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast('Đã sao chép','Tóm tắt '+s.ticker+' nằm trong clipboard.')).catch(()=>fallbackCopy(txt))}
+    else fallbackCopy(txt)};
+  function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Đã sao chép','Tóm tắt nằm trong clipboard.')}catch(e){toast('Không sao chép được','Trình duyệt chặn clipboard.','warn')}ta.remove()}
+
+  $('#palInput').addEventListener('input',renderPal);
+  $('#palInput').addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();palIdx=Math.min(palItems.length-1,palIdx+1);hiPal()}
+    else if(e.key==='ArrowUp'){e.preventDefault();palIdx=Math.max(0,palIdx-1);hiPal()}
+    else if(e.key==='Enter'){e.preventDefault();runPal(palIdx)}
+    else if(e.key==='Escape'){closePal()}
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
+    if(e.key==='Escape'){if($('#palette').classList.contains('on'))closePal();else if(state.drawer)closeDrawer();else closeSugg();return}
+    if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('#globalSearch').focus()}
+  });
+
+  /* scatter tooltip */
+  const sc=$('#scatterChart'),tip=$('#scatterTip');
+  sc.addEventListener('mousemove',e=>{
+    const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const pts=sc._pts||[];let hit=null;
+    for(let i=pts.length-1;i>=0;i--){const p=pts[i];if((p.x-x)**2+(p.y-y)**2<=(p.r+3)**2){hit=p;break}}
+    if(hit){const s=hit.s;tip.innerHTML='<b>'+s.ticker+'</b> · '+esc(s.name)+'<br><span style="color:var(--muted)">'+esc(s.sector)+'</span><br>P/E '+N(s.pe,1)+'x · ROE '+N(s.roe,1)+'%<br>Vốn hóa '+N(s.mcap,0)+' tỷ';
+      tip.classList.add('on');const wr=sc.parentElement.getBoundingClientRect();
+      tip.style.left=clamp(e.clientX-wr.left+14,4,wr.width-236)+'px';tip.style.top=clamp(e.clientY-wr.top-10,4,wr.height-80)+'px';sc.style.cursor='pointer'}
+    else{tip.classList.remove('on');sc.style.cursor='default'}
+  });
+  sc.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  sc.addEventListener('click',e=>{
+    const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const pts=sc._pts||[];for(let i=pts.length-1;i>=0;i--){const p=pts[i];if((p.x-x)**2+(p.y-y)**2<=(p.r+3)**2){openDrawer(p.s.ticker);break}}
+  });
+
+  /* drag reorder watchlist */
+  let dragT=null;
+  const wl=$('#wlList');
+  wl.addEventListener('dragstart',e=>{const row=e.target.closest('[data-wl]');if(!row)return;dragT=row.dataset.wl;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragT)}catch(x){}});
+  wl.addEventListener('dragend',()=>{dragT=null;$$('.wl-row',wl).forEach(r=>r.classList.remove('dragging','drop-t'))});
+  wl.addEventListener('dragover',e=>{e.preventDefault();const row=e.target.closest('[data-wl]');$$('.wl-row',wl).forEach(r=>r.classList.remove('drop-t'));if(row&&row.dataset.wl!==dragT)row.classList.add('drop-t')});
+  wl.addEventListener('drop',e=>{e.preventDefault();const row=e.target.closest('[data-wl]');if(!row||!dragT)return;
+    const from=state.watchlist.indexOf(dragT),to=state.watchlist.indexOf(row.dataset.wl);
+    if(from<0||to<0||from===to)return;
+    const before=state.watchlist.slice();state.watchlist.splice(from,1);state.watchlist.splice(to,0,dragT);
+    LS.set('watchlist',state.watchlist);renderWatchlist();
+    toast('Đã sắp xếp lại',dragT+' → vị trí '+(to+1),{undo:()=>{state.watchlist=before;LS.set('watchlist',before);renderWatchlist()}})});
+
+  /* range tabs */
+  $('#rangeTabs').addEventListener('click',e=>{const b=e.target.closest('.range-tab');if(!b)return;
+    state.range=parseInt(b.dataset.r,10);$$('.range-tab').forEach(x=>x.classList.toggle('on',x===b));drawIdx();Audio2.click()});
+
+  /* reveal + nav + section hue */
+  const io=new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.06,rootMargin:'0px 0px -40px 0px'});
+  $$('.reveal').forEach((el,i)=>{el.style.transitionDelay=Math.min(i%4*70,220)+'ms';io.observe(el)});
+  const HUES=[['rgba(255,176,32,.30)','rgba(34,211,238,.24)','rgba(180,92,255,.22)'],
+              ['rgba(34,211,238,.28)','rgba(76,141,255,.22)','rgba(0,226,154,.18)'],
+              ['rgba(180,92,255,.28)','rgba(255,77,109,.2)','rgba(34,211,238,.2)'],
+              ['rgba(0,226,154,.26)','rgba(182,242,74,.18)','rgba(34,211,238,.2)'],
+              ['rgba(76,141,255,.28)','rgba(180,92,255,.2)','rgba(255,176,32,.18)'],
+              ['rgba(182,242,74,.24)','rgba(0,226,154,.22)','rgba(76,141,255,.2)']];
+  const so=new IntersectionObserver(es=>{es.forEach(x=>{if(!x.isIntersecting)return;
+    const id=x.target.id;$$('.nav-link').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+    const h=HUES[parseInt(x.target.dataset.sect,10)||0];
+    $('#mesh').style.setProperty('--glow-a',h[0]);$('#mesh').style.setProperty('--glow-b',h[1]);$('#mesh').style.setProperty('--glow-c',h[2]);
+    if(id==='ban-do'){drawScatter();drawHist();renderSectBars();renderCapBars()}
+    if(id==='so-sanh')drawRadar();
+    if(id==='du-lieu')drawDonut();
+  })},{threshold:.16});
+  $$('section[data-sect]').forEach(s=>so.observe(s));
+
+  let lastY=0;
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;if(Math.abs(y-lastY)<8)return;lastY=y;
+    if(!reduced)$('#mesh').style.transform='translate3d(0,'+(y*.035)+'px,0)';
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderMarket()});
+  window.addEventListener('pointerdown',()=>Audio2.init(),{once:true});
+}
+
+/* ---------- boot ---------- */
+function init(){
+  $('#sectSel').innerHTML='<option value="ALL">Tất cả ngành</option>'+SECTORS.filter(s=>STOCKS.some(x=>x.sector===s)).map(s=>'<option>'+esc(s)+'</option>').join('');
+  $('#colToggles').innerHTML=COLDEF.filter(c=>c.opt).map(c=>'<label class="col-tg"><input type="checkbox" data-col="'+c.k+'"'+(state.columns[c.k]?' checked':'')+'>'+c.l+'</label>').join('');
+  $$('#colToggles input').forEach(i=>i.onchange=()=>{state.columns[i.dataset.col]=i.checked;LS.set('columns',state.columns);renderBoard()});
+  state.watchlist=state.watchlist.filter(t=>BY[t]);
+  state.compare=state.compare.filter(t=>BY[t]).slice(0,4);
+  syncControls();
+  renderStrip();renderMarket();renderBoard();renderHeat();renderSectBars();renderCapBars();
+  renderCompare();renderWatchlist();renderNoteFeed();renderSavedViews();renderDQ();
+  reg('idx',drawIdx);reg('scatter',drawScatter);reg('hist',drawHist);reg('donut',drawDonut);reg('radar',drawRadar);
+  bind();startLive();
+  setTimeout(()=>{drawScatter();drawHist();drawDonut();drawRadar()},260);
+}
+const BOOT_STEPS=['Nạp entity master · 100 pháp nhân…','Dựng lịch sử mã & khoảng hiệu lực…','Tính TTM nhất quán phiên bản…','Kiểm tra lineage & cảnh báo nhất quán…','Sẵn sàng.'];
+let bi=0;
+function bootTick(){
+  $('#bootFill').style.width=((bi+1)/BOOT_STEPS.length*100)+'%';
+  $('#bootLog').textContent=BOOT_STEPS[bi];
+  bi++;
+  if(bi<BOOT_STEPS.length)setTimeout(bootTick,170);
+  else setTimeout(()=>{
+    try{init()}catch(err){
+      $('#bootLog').textContent='Lỗi khởi tạo: '+err.message;
+      console.error(err);
+    }
+    $('#boot').classList.add('gone');
+    setTimeout(()=>{const b=$('#boot');if(b)b.remove()},600);
+  },220);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootTick);else bootTick();
+
+})();
+</script>
+</body>
+</html>
